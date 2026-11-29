@@ -1,3 +1,7 @@
+# Transparent green information overlay (17.18.22)
+
+The fixed preview overlays the white green/yardage/wind display directly on the course in both layouts, with no fill and a thin white border. Phone framing reserves space above the green. Playable geometry and scoring are unchanged. See [follow-up notes](docs/GREEN-WIND-READOUT.md).
+
 # Combined green-and-wind preview (17.18.21)
 
 The angled-green preview now combines shape, flag, yardages and actual wind in a compact band, with a transparent full-screen layout. The diagram shows no aim or shot pattern. Normal game panels remain unchanged. See [review instructions](docs/GREEN-WIND-READOUT.md).
@@ -26,7 +30,7 @@ Menu → Angled green preview opens three fixed, ungraded examples with eye-leve
 
 A persistent warning now explains when browser saving fails, offers retry and backup, and clears after all pending writes succeed. Play can continue without restarting or duplicating results. See [behavior and verification](docs/SAVE-FAILURE-RECOVERY.md).
 
-> **Current source:** this branch contains app **17.18.21**. See the [maintenance audit](docs/MAINTENANCE-AUDIT.md) for verified source, recovery findings and remaining checks. Older version sections below are historical. The latest hosted version has not been independently confirmed; merge into Work’s latest source while preserving hosted changes. Do not assume a default `main` download is current.
+> **Current source:** this branch contains app **17.18.22**. See the [maintenance audit](docs/MAINTENANCE-AUDIT.md) for verified source, recovery findings and remaining checks. Older version sections below are historical. The latest hosted version has not been independently confirmed; merge into Work’s latest source while preserving hosted changes. Do not assume a default `main` download is current.
 
 # More varied hole layouts (17.18.14)
 

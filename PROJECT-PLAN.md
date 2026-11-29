@@ -306,3 +306,8 @@ Implemented the approved Home concept with the existing logo, clear new/returnin
 ### Ready for owner review: combined green-and-wind preview — v17.18.21
 
 Built geometry-only green/flag/yardages plus real wind direction/mph in the fixed preview, including transparent full-screen layout. Aim and shot patterns never enter the readout. Fixed wind examples affect the existing shot model; progress and normal gameplay remain untouched. See [review and checks](docs/GREEN-WIND-READOUT.md). Next: owner reviews placement/legibility, then approve normal-game integration to replace duplicated panels.
+
+
+### Ready for owner review: transparent green overlay — v17.18.22
+
+Removed the filled standalone normal-view panel in the fixed preview. The white-bordered shape/yardage/wind overlay now sits on the course in both layouts, with phone headroom and control/green clearance. Geometry/scoring/saved progress are unchanged. See [follow-up](docs/GREEN-WIND-READOUT.md). Normal-game integration remains pending owner review.

@@ -1,5 +1,7 @@
 # Combined green-and-wind display — v17.18.21
 
+Latest trial: v17.18.22 uses a transparent white-bordered overlay in normal view as well as full screen; see the follow-up below.
+
 ## Owner review
 
 Menu → Angled green preview now combines the green outline, flag, Front/Flag/Back yardages and wind in one display. The old standalone preview yardage strip is replaced. Normal view uses a compact green band above the course; the new CSS full-screen preview uses a transparent white overlay in an upper corner. Full screen keeps carry, commit and retry controls available; Exit or Escape returns to normal. It fills the browser viewport, not the operating system's native fullscreen mode.
@@ -26,3 +28,14 @@ The preview starts calm, preserving earlier examples. A Wind example selector ad
 No live deployment or physical-device/Safari certification. The original preview still offers overhead geometry inspection before shooting; this does not change normal play's view rules. Actual overlay legibility and preferred size need owner feedback.
 
 Merge `feature/green-wind-readout` into Work's latest hosted source while preserving Work changes/private access; rebuild assets and deploy to the existing private site. Review Menu → Angled green preview, choose a wind example, and try Full screen. Existing mowing/scenery toggles remain available.
+
+
+## Transparent overlay in both layouts — v17.18.22
+
+The separate filled normal-view band is removed. Both layouts now place the outline/flag/yardages/wind directly over the course with no filled panel, a thin white rounded border and restrained shadow for contrast. Normal view's Full screen button moves to the lower-right corner; Exit remains at the top in full screen.
+
+Narrow normal views include extra sky/background framing above the existing scene so the information can stay readable without covering the green. This changes SVG framing, not camera height, terrain, playable coordinates, yardages or shot calculations. Resizing and exiting full screen restore the appropriate frame. Click-to-direction conversion continues using the SVG transform.
+
+Checks: unit geometry/readout and syntax checks passed. The dedicated browser sweep passed normal/fullscreen layouts for three examples and three wind cases at desktop, phone, narrow phone and landscape sizes. It verifies transparent backgrounds, overlay containment in the course, clearance from the actual rendered green and Full screen button, unchanged diagram after aim changes, wind explanations, Escape and preserved storage. Existing eye-level/overhead preview checks passed too, with clearance checks for the overhead green. Normal/fullscreen phone screenshots were visually reviewed. Packaged asset integrity passed. No normal-game integration or deployment was performed.
+
+Merge `feature/transparent-green-overlay` into Work's latest hosted source, preserving its changes/private access, rebuild assets and deploy to the existing private site. Review Menu → Angled green preview in both layouts.
