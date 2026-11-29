@@ -316,3 +316,8 @@ Removed the filled standalone normal-view panel in the fixed preview. The white-
 ### Ready for owner review: compact corner readout — v17.18.23
 
 Reduced the preview overlay to 150 px on phones, stacked wind below the silhouette, removed repeated visible distance labels, and added optional tap/keyboard labeled details. Retains a transparent white-bordered upper-right display. Scoring, geometry and saved data remain unchanged; normal-game integration awaits owner approval. See [follow-up](docs/GREEN-WIND-READOUT.md).
+
+
+### Ready for owner review: true green-edge measurements — v17.18.24
+
+Preview front/back now use nearest/farthest boundary points from the ball; numbers and leader endpoints share those results. Flag and scored geometry are unchanged; normal-game display policy remains untouched. Documented the required shared-boundary contract for kidney/L-shaped greens, which are not enabled yet. See [accuracy checks and next steps](docs/GREEN-SHAPE-CONTRACT.md). Next green work: owner verifies corrected leaders, then a shared irregular-shape foundation and fixed kidney example before randomization.

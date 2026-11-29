@@ -1,4 +1,4 @@
-import {greenRadiusAlong} from './green-geometry.js';
+import {greenRadiusAlong,greenBoundaryExtremes} from './green-geometry.js';
 import {inPoly} from './model.js';
 // Distances along the selected straight aim ray, in yards. Terrain only;
 // this describes geometry, not the probability that a curved shot clears it.
@@ -28,6 +28,12 @@ export function greenYardages(s){
  const g=s.green,length=Math.hypot(g.x,g.y),dx=g.x/length,dy=g.y/length;
  const radius=g.rotation?greenRadiusAlong(g,dx,dy):1/Math.sqrt((dx/g.rx)**2+(dy/g.ry)**2);
  return [{label:'GREEN FRONT',kind:'front',x:g.x-dx*radius,y:g.y-dy*radius,distance:length-radius},{label:'FLAG',kind:'flag',...s.pin,distance:Math.hypot(s.pin.x,s.pin.y)},{label:'GREEN BACK',kind:'back',x:g.x+dx*radius,y:g.y+dy*radius,distance:length+radius}];
+}
+
+// New information display: true nearest/farthest boundary distances.
+export function greenBoundaryYardages(s){
+ const {front,back}=greenBoundaryExtremes(s.green);
+ return [{label:'GREEN FRONT',kind:'front',...front},{label:'FLAG',kind:'flag',...s.pin,distance:Math.hypot(s.pin.x,s.pin.y)},{label:'GREEN BACK',kind:'back',...back}];
 }
 
 // A visible landmark from the actual polygon, not an optimized shot target.

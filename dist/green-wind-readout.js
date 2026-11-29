@@ -1,12 +1,12 @@
 import {greenOutline} from './green-geometry.js';
-import {greenYardages} from './guidance.js';
+import {greenBoundaryYardages} from './guidance.js';
 // Terrain/flag/weather only. This interface deliberately accepts no aim or result.
 export function greenWindData(scene,conditions){
  const length=Math.hypot(scene.green.x,scene.green.y)||1,dx=scene.green.x/length,dy=scene.green.y/length;
  const relative=p=>({x:(p.x-scene.green.x)*dy-(p.y-scene.green.y)*dx,y:(p.x-scene.green.x)*dx+(p.y-scene.green.y)*dy});
  const edge=greenOutline(scene.green).map(([x,y])=>relative({x,y})),spanX=Math.max(...edge.map(p=>Math.abs(p.x))),spanY=Math.max(...edge.map(p=>Math.abs(p.y))),scale=Math.min(35/(spanX||1),35/(spanY||1)),at=p=>{const q=relative(p);return{x:108+q.x*scale,y:43-q.y*scale};};
  const windX=conditions?.windX||0,windY=conditions?.windY||0,speed=Math.hypot(windX,windY),right=windX*dy-windY*dx,forward=windX*dx+windY*dy;
- return {outline:greenOutline(scene.green).map(([x,y])=>at({x,y})),flag:at(scene.pin),yardages:greenYardages(scene).map(p=>({...p,screen:at(p)})),wind:{speed,right,forward}};
+ return {outline:greenOutline(scene.green).map(([x,y])=>at({x,y})),flag:at(scene.pin),yardages:greenBoundaryYardages(scene).map(p=>({...p,screen:at(p)})),wind:{speed,right,forward}};
 }
 export function windReadoutDescription({speed,right,forward}){
  if(speed<.05)return 'Calm. No wind.';
@@ -27,4 +27,4 @@ export function greenWindMarkup(scene,conditions){
  return html+'</g>';
 }
 
-export function greenReadoutDescription(scene,conditions){const names={front:'Front',flag:'Flag',back:'Back'};return greenYardages(scene).map(p=>`${names[p.kind]} ${Math.round(p.distance)} yd`).join(' · ')+'. '+windReadoutDescription(greenWindData(scene,conditions).wind);}
+export function greenReadoutDescription(scene,conditions){const names={front:'Front',flag:'Flag',back:'Back'};return greenBoundaryYardages(scene).map(p=>`${names[p.kind]} ${Math.round(p.distance)} yd`).join(' · ')+'. '+windReadoutDescription(greenWindData(scene,conditions).wind);}

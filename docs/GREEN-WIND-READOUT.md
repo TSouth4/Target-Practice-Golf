@@ -1,6 +1,6 @@
 # Combined green-and-wind display — v17.18.21
 
-Latest trial: v17.18.23 makes the transparent corner overlay compact, with numeric distances, wind below and labeled details on activation; see the follow-ups below.
+Latest trial: v17.18.24 corrects front/back to true nearest/farthest boundary points; see [accuracy and future-shape requirements](GREEN-SHAPE-CONTRACT.md). Earlier measurement descriptions below are historical.
 
 ## Owner review
 
@@ -50,3 +50,8 @@ Tapping the overlay or using Enter/Space reveals full Front/Flag/Back labels and
 Checks: numeric-face/labeled-description tests, geometry and syntax checks, and packaged asset integrity passed. The Chromium normal/fullscreen sweep passed all three scenes, three wind cases and four viewport sizes, verifying width at most 160 px, transparent backgrounds, actual green/control clearance, no aim dependence, tap/keyboard/Escape behavior, simulations and preserved storage. Normal and fullscreen phone screenshots were visually reviewed. This remains a fixed-preview trial; normal-game integration is pending owner review.
 
 Merge `feature/compact-green-overlay` into Work's latest hosted source, preserving its changes/private access, rebuild assets and deploy to the existing private site. Review Menu → Angled green preview.
+
+
+## Correct nearest/farthest boundary points — v17.18.24
+
+Preview readout and labeled details now use true boundary distances and matching leader endpoints instead of center-line intersections. Shape, flag location and scoring are unchanged. Normal play still uses its existing display policy. See [algorithm checks and irregular-shape requirements](GREEN-SHAPE-CONTRACT.md).
