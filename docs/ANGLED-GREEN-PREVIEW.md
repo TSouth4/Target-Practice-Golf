@@ -57,3 +57,8 @@ Trees are placed beyond the existing lateral/far OB boundaries; they do not crea
 Checks: geometry/scenery tests and syntax passed. Tree bases classify as OB in all three examples and rendering leaves fixtures unchanged. The existing browser sweep passed all examples/both views at desktop and phone sizes, including toggles, unchanged edges/yardages/results, valid SVG and preserved storage. Stripe vertices remain inside the scored green. Phone eye-level/overhead screenshots were visually reviewed. Asset preparation includes 52 files. The visual depth effect remains limited by eye-level perspective and needs owner review.
 
 Merge `feature/angled-green-context` into Work's latest hosted source while preserving its changes/private access, then rebuild assets and deploy to the existing private site. Review Menu → Angled green preview, using Show mowing bands and Show scenery for comparison. Not deployed here.
+
+
+## Combined green and wind display — v17.18.21
+
+The fixed preview replaces its old yardage strip with a geometry-only green/flag/yardage silhouette and actual wind arrow/mph. Added CSS full-screen review with a transparent overlay, fixed wind examples using the existing model, and keyboard/tap wind explanations. No normal-game integration or data writes. See [scope and verification](GREEN-WIND-READOUT.md).

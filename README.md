@@ -1,3 +1,7 @@
+# Combined green-and-wind preview (17.18.21)
+
+The angled-green preview now combines shape, flag, yardages and actual wind in a compact band, with a transparent full-screen layout. The diagram shows no aim or shot pattern. Normal game panels remain unchanged. See [review instructions](docs/GREEN-WIND-READOUT.md).
+
 # Refreshed Home screen (17.18.20)
 
 Home keeps the existing logo and adds a clearer starting/continue action, compact course artwork, simpler session choices and a real recent-progress summary with an empty state. All modes and saved rounds remain available. See [behavior and checks](docs/HOME-REFRESH.md).
@@ -22,7 +26,7 @@ Menu → Angled green preview opens three fixed, ungraded examples with eye-leve
 
 A persistent warning now explains when browser saving fails, offers retry and backup, and clears after all pending writes succeed. Play can continue without restarting or duplicating results. See [behavior and verification](docs/SAVE-FAILURE-RECOVERY.md).
 
-> **Current source:** this branch contains app **17.18.20**. See the [maintenance audit](docs/MAINTENANCE-AUDIT.md) for verified source, recovery findings and remaining checks. Older version sections below are historical. The latest hosted version has not been independently confirmed; merge into Work’s latest source while preserving hosted changes. Do not assume a default `main` download is current.
+> **Current source:** this branch contains app **17.18.21**. See the [maintenance audit](docs/MAINTENANCE-AUDIT.md) for verified source, recovery findings and remaining checks. Older version sections below are historical. The latest hosted version has not been independently confirmed; merge into Work’s latest source while preserving hosted changes. Do not assume a default `main` download is current.
 
 # More varied hole layouts (17.18.14)
 

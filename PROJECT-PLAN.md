@@ -301,3 +301,8 @@ Preview mowing bands are half as wide; optional background/side trees and masked
 ### Completed: Home presentation refresh — v17.18.20
 
 Implemented the approved Home concept with the existing logo, clear new/returning states, continue priority, original course banner, simpler session rows/cards and actual recent first-choice statistics/empty state. Preserved navigation, learning sequence, saved rounds and scoring. See [scope and checks](docs/HOME-REFRESH.md). Owner tests Home while angled-green/scenery review remains pending; bootstrap-independent recovery and hosted-source reconciliation are still open.
+
+
+### Ready for owner review: combined green-and-wind preview — v17.18.21
+
+Built geometry-only green/flag/yardages plus real wind direction/mph in the fixed preview, including transparent full-screen layout. Aim and shot patterns never enter the readout. Fixed wind examples affect the existing shot model; progress and normal gameplay remain untouched. See [review and checks](docs/GREEN-WIND-READOUT.md). Next: owner reviews placement/legibility, then approve normal-game integration to replace duplicated panels.
