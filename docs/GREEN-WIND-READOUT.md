@@ -1,6 +1,6 @@
 # Combined green-and-wind display — v17.18.21
 
-Latest trial: v17.18.22 uses a transparent white-bordered overlay in normal view as well as full screen; see the follow-up below.
+Latest trial: v17.18.23 makes the transparent corner overlay compact, with numeric distances, wind below and labeled details on activation; see the follow-ups below.
 
 ## Owner review
 
@@ -39,3 +39,14 @@ Narrow normal views include extra sky/background framing above the existing scen
 Checks: unit geometry/readout and syntax checks passed. The dedicated browser sweep passed normal/fullscreen layouts for three examples and three wind cases at desktop, phone, narrow phone and landscape sizes. It verifies transparent backgrounds, overlay containment in the course, clearance from the actual rendered green and Full screen button, unchanged diagram after aim changes, wind explanations, Escape and preserved storage. Existing eye-level/overhead preview checks passed too, with clearance checks for the overhead green. Normal/fullscreen phone screenshots were visually reviewed. Packaged asset integrity passed. No normal-game integration or deployment was performed.
 
 Merge `feature/transparent-green-overlay` into Work's latest hosted source, preserving its changes/private access, rebuild assets and deploy to the existing private site. Review Menu → Angled green preview in both layouts.
+
+
+## Compact corner layout — v17.18.23
+
+The overlay is 150 px wide on phones, 160 px on desktop, and 140 px in short fullscreen layouts. Wind moves below the silhouette instead of occupying a separate column. The face shows only three numeric distances with leaders to the measured points, one “yd” unit, the white shape/flag and wind. The transparent background/white border and upper-right placement remain.
+
+Tapping the overlay or using Enter/Space reveals full Front/Flag/Back labels and the wind explanation in a temporary popover. A second activation or Escape closes it; Escape closes details before exiting fullscreen. The control has an accessible label/expanded state. The popover is not an aiming control, and changing aim, example or wind closes the details. No camera, layout geometry, physics, scoring or stored data changes.
+
+Checks: numeric-face/labeled-description tests, geometry and syntax checks, and packaged asset integrity passed. The Chromium normal/fullscreen sweep passed all three scenes, three wind cases and four viewport sizes, verifying width at most 160 px, transparent backgrounds, actual green/control clearance, no aim dependence, tap/keyboard/Escape behavior, simulations and preserved storage. Normal and fullscreen phone screenshots were visually reviewed. This remains a fixed-preview trial; normal-game integration is pending owner review.
+
+Merge `feature/compact-green-overlay` into Work's latest hosted source, preserving its changes/private access, rebuild assets and deploy to the existing private site. Review Menu → Angled green preview.

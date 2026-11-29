@@ -311,3 +311,8 @@ Built geometry-only green/flag/yardages plus real wind direction/mph in the fixe
 ### Ready for owner review: transparent green overlay — v17.18.22
 
 Removed the filled standalone normal-view panel in the fixed preview. The white-bordered shape/yardage/wind overlay now sits on the course in both layouts, with phone headroom and control/green clearance. Geometry/scoring/saved progress are unchanged. See [follow-up](docs/GREEN-WIND-READOUT.md). Normal-game integration remains pending owner review.
+
+
+### Ready for owner review: compact corner readout — v17.18.23
+
+Reduced the preview overlay to 150 px on phones, stacked wind below the silhouette, removed repeated visible distance labels, and added optional tap/keyboard labeled details. Retains a transparent white-bordered upper-right display. Scoring, geometry and saved data remain unchanged; normal-game integration awaits owner approval. See [follow-up](docs/GREEN-WIND-READOUT.md).
