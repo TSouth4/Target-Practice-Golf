@@ -327,3 +327,8 @@ Preview front/back now use nearest/farthest boundary points from the ball; numbe
 - Require repeated meaningful improvements, rank by estimated cost, and describe five-shot findings as practice clues.
 - Preserve optional evidence in saved answers/history; retain legacy saves and grades.
 - Dedicated carry lesson and richer scenario-specific lesson routing remain follow-up work after testing.
+
+### Ready for hosting: shared green-map overlay (17.18.26)
+- Integrate the approved compact terrain-only green/flag/yardage/wind map into all main playable modes and interactive lessons.
+- Remove duplicate green yardage/weather tiles; retain hazard/dogleg information and accessible labeled details including firmness.
+- Preserve scoring, saved rounds, progress and assessment secrecy. Irregular green generation remains separate future work.

@@ -1,4 +1,7 @@
-# Direction and carry coaching evidence (17.18.25)
+# Compact green map in all play modes (17.18.26)
+
+The preview’s transparent green outline, flag, true front/back yardages and wind now appear in the main course viewport. Tap for labeled distances and ground firmness. No aim or comparison appears in the map. See [integration notes](docs/GREEN-MAP-INTEGRATION.md).
+
 
 New round recommendations compare direction changes at fixed carry and carry changes at fixed direction. Grades are unchanged. See [diagnosis notes](docs/DECISION-DIAGNOSIS.md).
 
@@ -40,7 +43,7 @@ Menu → Angled green preview opens three fixed, ungraded examples with eye-leve
 
 A persistent warning now explains when browser saving fails, offers retry and backup, and clears after all pending writes succeed. Play can continue without restarting or duplicating results. See [behavior and verification](docs/SAVE-FAILURE-RECOVERY.md).
 
-> **Current source:** this branch contains app **17.18.25**. See the [maintenance audit](docs/MAINTENANCE-AUDIT.md) for verified source, recovery findings and remaining checks. Older version sections below are historical. The latest hosted version has not been independently confirmed; merge into Work’s latest source while preserving hosted changes. Do not assume a default `main` download is current.
+> **Current source:** this branch contains app **17.18.26**. See the [maintenance audit](docs/MAINTENANCE-AUDIT.md) for verified source, recovery findings and remaining checks. Older version sections below are historical. The latest hosted version has not been independently confirmed; merge into Work’s latest source while preserving hosted changes. Do not assume a default `main` download is current.
 
 # More varied hole layouts (17.18.14)
 

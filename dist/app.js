@@ -1,3 +1,4 @@
+import {greenWindMarkup,greenReadoutDescription} from './green-wind-readout.js';
 import {HOLE_VARIETY_VERSION} from './hole-variety.js';
 import {snapshotProfile,savedBasicPattern} from './profile-snapshot.js';
 import {assessmentReviewHTML,decisionLabel} from './assessment-review.js';
@@ -182,6 +183,7 @@ function updateControls(){
  updateLabels();
 }
 function updateLabels(){
+ closeGreenMapDetails();
  $('playProfileSummary').textContent=`${state.mode==='advanced'?'Custom shot':state.basicHandicap+' handicap'} · ${(state.pattern.conditions?.difficulty||state.difficulty).replace(/^./,c=>c.toUpperCase())}${!round?' · '+state.practiceFilter[0].toUpperCase()+state.practiceFilter.slice(1):''}`;
  $('continuePracticeMenu').hidden=!freeSession;$('continuePracticeMenu').disabled=working;
  const p=state.pattern,s=scene();
@@ -196,6 +198,7 @@ function updateLabels(){
  $('shotTypeLabel').textContent=isCourse()?'TEE':s.type==='tee'?'TEE':'APPROACH';$('appRoot').classList.toggle('calm-conditions',weather.difficulty==='easy');
  $('holeMeta').textContent=`PAR ${s.par} · ${s.secondShot?'SECOND SHOT · ':''}${s.length} YD${s.type==='approach'?' TO FLAG':''}`;
  $('scenarioDiagnostics').textContent=`Scenario ${s.id} · layout seed ${state.holeSeed} · shot seed ${state.seed} · ${s.generatorVersion||'authored baseline'} · ${s.woodlandVersion||''}`;
+ $('greenMapReadout').innerHTML=greenWindMarkup(s,weather);$('greenMapReadout').setAttribute('aria-label',greenReadoutDescription(s,weather)+' Activate for details.');$('greenMapDetails').textContent=greenReadoutDescription(s,weather)+' '+(weather.firmness==='soft'?'Soft ground · less roll.':weather.firmness==='firm'?'Firm ground · more roll.':'Normal ground.');
  $('greenYardageList').hidden=!!result||isCourse()&&!!round.review;$('greenYardageList').innerHTML=greenYardages(s).map(item=>`<span><small>${item.label}</small><strong>${Math.round(item.distance)} yd</strong></span>`).join('');
  $('holeName').textContent=s.name;$('environmentName').textContent=landscape().name;$('scenarioBrief').textContent=s.brief;$('sceneChip').textContent=s.tag;const woods=s.woods?.filter(w=>w.recoveryMultiplier>1);if(woods?.length)$('scenarioBrief').textContent+=' '+(woods[0].side<0?'Left':'Right')+' woods are denser and closer; the other side leaves more recovery room.';
  for(const [id,on] of [['povBtn',state.view==='pov'],['mapBtn',state.view==='map'],['teeTab',state.practiceFilter==='tee'],['approachTab',state.practiceFilter==='approach'],['mixedTab',state.practiceFilter==='mixed']]){$(id).classList.toggle('active',on);$(id).setAttribute('aria-pressed',on);}
@@ -531,8 +534,8 @@ $('fullscreenToggle').addEventListener('click',async()=>{
 });
 $('feedbackToggle').addEventListener('click',()=>{feedbackExpanded=!feedbackExpanded;updateFullscreenControls();});
 document.addEventListener?.('fullscreenchange',()=>{if(nativeFullscreen&&!document.fullscreenElement)leaveFullscreen();else if(immersive)updateLabels();});
-document.addEventListener?.('keydown',event=>{if(event.key==='Escape'&&immersive){event.preventDefault();leaveFullscreen();}});
-globalThis.addEventListener?.('resize',()=>{if(immersive){updateLabels();drawCourse();}});
+document.addEventListener?.('keydown',event=>{if(event.key==='Escape'&&!$('greenMapDetails').hidden){event.preventDefault();closeGreenMapDetails();return;}if(event.key==='Escape'&&immersive){event.preventDefault();leaveFullscreen();}});
+globalThis.addEventListener?.('resize',()=>{updateLabels();drawCourse();});
 function dirty(){achievement=null;lastCourseTap=null;$('decisionLesson').hidden=true;$('decisionVerdict').setAttribute('aria-expanded',false);progressMessage='';landingCamera=null;syncTargetDistance();phase='choose';traceShots=[];transition=null;result=null;best=null;oneShot=null;state.view='pov';$('results').hidden=true;save();updateLabels();drawCourse();}
 function setScenario(id,holeSeed=0,setting=null,layoutVersion=HOLE_VARIETY_VERSION){if(working)return;resetAimZoom();retryBaseline=null;retryHint='';state.encounter=makeId();state.layoutVersion=layoutVersion;state.scenario=id;state.holeSeed=holeSeed;state.landscape=Object.hasOwn(LANDSCAPES,setting)?setting:nextLandscape(state.landscape,holeSeed,scene());state.recent=[...state.recent,id].slice(-6);hasAim=false;state.aim={x:0,y:scene().aimY};state.pattern=state.mode==='basic'?basic():member();updateControls();dirty();}
 function setMode(mode,allowAssessmentExit=false){if(!prepareNavigation())return;round=null;state.practiceMode='free';resetAimZoom();if(state.mode==='advanced')state.memberCosts={...state.costs};state.mode=mode;hasAim=false;state.aim={x:0,y:scene().aimY};state.pattern=mode==='basic'?basic():member();state.costs=mode==='basic'?{...DEFAULT_COSTS}:memberCosts();updateControls();dirty();closeMenu();}
@@ -612,7 +615,9 @@ function drawCourse(){
  for(const bx of s.bounds)html+=line({x:bx,y:25},{x:bx,y:s.maxY},`stroke="#c15a4f" stroke-width="${focus('ob')?6:2}" stroke-dasharray="8 7" opacity=".75"`);
  html+='</g>';
  const callouts=hazardCallouts(s,state.landscape);
- if(!working||phase==='review'||phase==='course-review'||phase==='assessment-review'){const placedLabels=[];for(const l of callouts){const at=project(l),x=l.x<0?120:immersive?660:840;let y=clamp(at.y-50,320,500);while(placedLabels.some(q=>Math.abs(q.x-x)<225&&Math.abs(q.y-y)<80))y-=80;placedLabels.push({x,y});const name=l.kind==='ob'?`OB · ${l.x<0?'left':'right'}`:l.kind==='water'?'Water':'Sand',detail=`${l.label}: ${l.distance}. Distances describe terrain, not wind-adjusted clearance.`;
+ const mapBox=$('greenMap').getBoundingClientRect?.(),mapFloor=mapBox?.width?coursePoint({clientX:mapBox.left,clientY:mapBox.bottom+10}):null;
+ const clearMapTop=(x,y,halfWidth,above)=>{if(!mapBox?.width||!Number.isFinite(mapFloor?.y))return y;const left=coursePoint({clientX:mapBox.left-8,clientY:mapBox.top}),right=coursePoint({clientX:mapBox.right+8,clientY:mapBox.top});return left&&right&&x+halfWidth>left.x&&x-halfWidth<right.x?Math.max(y,mapFloor.y+above):y;};
+ if(!working||phase==='review'||phase==='course-review'||phase==='assessment-review'){const placedLabels=[];for(const l of callouts){const at=project(l),x=l.x<0?120:immersive?660:840;let y=clamp(at.y-50,320,500);while(placedLabels.some(q=>Math.abs(q.x-x)<225&&Math.abs(q.y-y)<80))y-=80;y=clearMapTop(x,y,110,42);while(placedLabels.some(q=>Math.abs(q.x-x)<225&&Math.abs(q.y-y)<80))y+=80;placedLabels.push({x,y});const name=l.kind==='ob'?`OB · ${l.x<0?'left':'right'}`:l.kind==='water'?'Water':'Sand',detail=`${l.label}: ${l.distance}. Distances describe terrain, not wind-adjusted clearance.`;
  html+=`<g class="mobile-hazard-marker" data-kind="${l.kind}" role="button" tabindex="0" aria-label="${escapeHTML(detail)}" data-hazard-detail="${escapeHTML(detail)}" transform="translate(${x},${y})"><path d="M${at.x-x} ${at.y-y}L${x<480?110:-110} 8" fill="none" stroke="${l.color}" stroke-width="2.5" pointer-events="none"/><circle cx="${at.x-x}" cy="${at.y-y}" r="4" fill="${l.color}" pointer-events="none"/><title>${escapeHTML(detail)}</title><rect x="-110" y="-42" width="220" height="88" fill="transparent"/><rect class="hazard-label-box" x="-110" y="-36" width="220" height="74" rx="8" fill="#203f32" fill-opacity=".85" stroke="${l.color}" stroke-width="2"/><text x="0" y="-6" font-family="Arial" font-size="23" font-weight="700" text-anchor="middle" fill="#fffef0">${name}</text><text x="0" y="21" font-family="Arial" font-size="26" text-anchor="middle" fill="#fffef0">${escapeHTML(l.distance.split(' yd')[0])} yd</text></g>`;}}
 
  const terrainHazards=s.hazards.filter(h=>['water','bunker'].includes(h.kind));
@@ -620,16 +625,9 @@ function drawCourse(){
  $('mobileHazardList').innerHTML=callouts.map((l,i)=>`<li><strong>${escapeHTML(terrainHazards[i]?.label||l.label)}</strong><span>${escapeHTML(l.distance)}</span></li>`).join('');
  if(map){for(const l of s.labels)html+=textAt(l.x,l.y,l.text==='TREES'&&state.landscape==='desert'?'SCRUB':l.text,'fill="#425d48" font-family="Arial" font-size="11" font-weight="700" text-anchor="middle"');}
  else{let rightLabelX=860;const carryBox=immersive?$('aimDepthWrap').getBoundingClientRect?.():null;if(carryBox?.width>0){const edge=coursePoint({clientX:carryBox.left-12,clientY:carryBox.top});if(Number.isFinite(edge?.x))rightLabelX=Math.min(rightLabelX,edge.x-78);}
- let left=0,right=0;for(const l of callouts){const at=project(l),side=l.x<0?'left':'right',index=side==='left'?left++:right++,labelX=side==='left'?100:rightLabelX,top=112+index*52;
+ let left=0,right=0;for(const l of callouts){const at=project(l),side=l.x<0?'left':'right',index=side==='left'?left++:right++,labelX=side==='left'?100:rightLabelX,top=clearMapTop(labelX,112,78,6)+index*52;
  html+=`<g class="hazard-callout" data-kind="${l.kind}" data-side="${side}"><line x1="${at.x}" y1="${at.y}" x2="${labelX}" y2="${top+25}" stroke="${l.color}" stroke-width="1.5"/><circle cx="${at.x}" cy="${at.y}" r="4" fill="${l.color}" stroke="#fffef0"/><rect x="${labelX-78}" y="${top-6}" width="156" height="42" rx="5" fill="#203f32ee" stroke="${l.color}"/><text x="${labelX}" y="${top+9}" fill="#fffef0" font-family="Arial" font-size="12" font-weight="700" text-anchor="middle">${l.label}</text><text x="${labelX}" y="${top+25}" fill="#e2e8cf" font-family="Arial" font-size="10" text-anchor="middle">${l.distance}</text></g>`;}}
 
- if(!map){
-  const positions=greenYardages(s);let labels='';
-  for(let i=0;i<positions.length;i++){const item=positions[i],at=project(item),labelX=480,top=78+i*42;
-   labels+=`<g class="green-yardage-callout" data-edge="${item.kind}"><line x1="${at.x}" y1="${at.y}" x2="${labelX}" y2="${top+13}" stroke="#d9e9a9" stroke-width="1.2"/><rect x="${labelX-68}" y="${top-6}" width="136" height="32" rx="5" fill="#203f32ee" stroke="#d9e9a9"/><text x="${labelX}" y="${top+7}" fill="#fffef0" font-family="Arial" font-size="10" font-weight="700" text-anchor="middle">${item.label} · ${Math.round(item.distance)} yd</text></g>`;
-  }
-  html+=labels;
- }
  const pin=project(s.pin),ph=map?28:clamp(3*EYE_CAMERA.focal/(s.pin.y+6),20,30);html+=`<ellipse cx="${pin.x}" cy="${pin.y}" rx="3.4" ry="1.6" fill="#4b6946"/><g id="courseFlag" transform="translate(${pin.x},${pin.y})" pointer-events="none"><g class="flag-visual"><path d="M0 0v-${ph}" stroke="#244334" stroke-width="4.5"/><path d="M0 0v-${ph}" stroke="#fffef2" stroke-width="2.5"/><path d="M0 ${-ph}l20 6-20 8Z" fill="#ed5948" stroke="#fffef2" stroke-width="2" stroke-linejoin="round"/></g></g>`;
  if(!map)html+=`<text x="${pin.x+26}" y="${pin.y-ph-5}" font-size="9" fill="#fffef4" font-family="Arial" paint-order="stroke" stroke="#3f614c" stroke-width="2">${s.length} yd pin</text>`;
  else if(pin.y<60)html+=`<text x="480" y="65" text-anchor="middle" font-size="11" fill="#52704c" font-family="Arial">↑ Pin ${Math.round(s.pin.y-(analysisCamera().minY+analysisCamera().maxY)/2)} yd farther ahead</text>`;
@@ -844,3 +842,10 @@ updateControls();drawCourse();save();
 updateIntroductionControls();
 
 openHome();
+
+function closeGreenMapDetails(){$('greenMapDetails').hidden=true;$('greenMapReadout').setAttribute('aria-expanded','false');}
+function toggleGreenMapDetails(event){event.stopPropagation();const open=$('greenMapDetails').hidden;$('greenMapDetails').hidden=!open;$('greenMapReadout').setAttribute('aria-expanded',String(open));}
+$('greenMapReadout').addEventListener('click',toggleGreenMapDetails);
+$('greenMapReadout').addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleGreenMapDetails(event);}});
+$('greenMap').addEventListener('pointerdown',event=>event.stopPropagation());
+$('course').addEventListener('pointerdown',closeGreenMapDetails);
