@@ -478,7 +478,7 @@ function showRoundScreen(intro=false){
 function recordRoundDecision(r,b){
  if(round?.status!=='active'||isCourse())return;
  const assessment=decisionFeedback(state.aim,state.pattern,r,b,scene()),story=decisionStory(state.aim,state.pattern,r,b,scene(),assessment);
- addRoundAnswer(round,{kind:assessment.kind,score:decisionScore(r.expected,b.result.expected,state.aim,b.aim),regret:Number.isFinite(r.expected)&&Number.isFinite(b.result.expected)?Math.max(0,r.expected-b.result.expected):null,dx:b.aim.x-state.aim.x,dy:b.pattern.carry-state.pattern.carry,...(round.kind==='assessment'?{review:{carry:Math.round(state.pattern.carry),summary:story.summary,adjustment:story.adjustment,why:story.why,principle:story.principle,experiment:story.experiment}}:{})});if(round.answers.length===round.schedule.length&&!round.completedAt)round.completedAt=new Date().toISOString();save();
+ addRoundAnswer(round,{...(b.diagnosis?{diagnosis:b.diagnosis}:{}),kind:assessment.kind,score:decisionScore(r.expected,b.result.expected,state.aim,b.aim),regret:Number.isFinite(r.expected)&&Number.isFinite(b.result.expected)?Math.max(0,r.expected-b.result.expected):null,dx:b.aim.x-state.aim.x,dy:b.pattern.carry-state.pattern.carry,...(round.kind==='assessment'?{review:{carry:Math.round(state.pattern.carry),summary:story.summary,adjustment:story.adjustment,why:story.why,principle:story.principle,experiment:story.experiment}}:{})});if(round.answers.length===round.schedule.length&&!round.completedAt)round.completedAt=new Date().toISOString();save();
 }
 function nextRoundSlot(){
  if(working||!roundRecorded())return;roundResumed=false;

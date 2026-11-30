@@ -1,3 +1,4 @@
+import {diagnoseDecision} from './decision-diagnosis.js';
 import {samples,evaluate,optimizeTargets} from './model.js';
 
 export const SHOT_COUNT=4000;
@@ -8,5 +9,6 @@ export async function calculateShot({aim,pattern,scenario,costs,seed},{guide=nul
  const draws=samples(SHOT_COUNT,seed),result=evaluate(aim,pattern,scenario,costs,draws,true);
  const best=guide||await optimizeTargets(aim,pattern,scenario,costs,draws,yieldControl);
  const comparison={aim:best.aim,pattern:best.pattern,evaluated:best.evaluated,result:evaluate(best.aim,best.pattern,scenario,costs,draws,true)};
+ if(!guide)comparison.diagnosis=await diagnoseDecision(aim,pattern,scenario,costs,draws,result,yieldControl);
  return{result,comparison};
 }

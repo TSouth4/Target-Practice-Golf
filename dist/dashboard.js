@@ -1,3 +1,4 @@
+import {validDiagnosis} from './decision-diagnosis.js';
 import {MODEL_VERSION} from './progress.js';
 import {readRound} from './rounds.js';
 import {EIGHTEEN_HOLE_VERSIONS} from './course.js';
@@ -9,12 +10,12 @@ const kinds=['balanced','aggressive','conservative','refine'];
 const finite=(v,min=0,max=1e9)=>Number.isFinite(v)&&v>=min&&v<=max;
 const mean=values=>values.length?values.reduce((a,b)=>a+b,0)/values.length:null;
 export function readRoundHistory(raw){
- try{const rows=typeof raw==='string'?JSON.parse(raw):raw;if(!Array.isArray(rows))return[];const seen=new Set();return rows.filter(r=>{if(!r||r.recovered!==undefined&&typeof r.recovered!=='boolean'||typeof r.id!=='string'||!r.id.length||r.id.length>60||seen.has(r.id)||!['practice','assessment','course'].includes(r.kind)||!Number.isFinite(Date.parse(r.completedAt))||typeof r.model!=='string'||r.model.length>60||typeof r.version!=='string'||r.version.length>80||!validPlayerProfile(r.profile))return false;const count=r.kind==='course'?r.holes:r.kind==='practice'?5:10;if(r.kind==='course'&&![3,18].includes(count)||r.holes!==count||!Array.isArray(r.decisions)||r.decisions.length!==count||r.decisions.some(d=>!d||!['tee','approach'].includes(d.type)||!kinds.includes(d.kind)||!finite(d.score,0,100)||!(d.regret===null||finite(d.regret))))return false;if(r.kind==='course'&&(!Number.isInteger(r.strokes)||r.strokes<count||r.strokes>100000||r.relative!==r.strokes-count*3))return false;if(r.excludedRetries!==undefined&&!finite(r.excludedRetries,0,100000))return false;seen.add(r.id);return true;}).slice(-ROUND_HISTORY_LIMIT);}catch{return[];}
+ try{const rows=typeof raw==='string'?JSON.parse(raw):raw;if(!Array.isArray(rows))return[];const seen=new Set();return rows.filter(r=>{if(!r||r.recovered!==undefined&&typeof r.recovered!=='boolean'||typeof r.id!=='string'||!r.id.length||r.id.length>60||seen.has(r.id)||!['practice','assessment','course'].includes(r.kind)||!Number.isFinite(Date.parse(r.completedAt))||typeof r.model!=='string'||r.model.length>60||typeof r.version!=='string'||r.version.length>80||!validPlayerProfile(r.profile))return false;const count=r.kind==='course'?r.holes:r.kind==='practice'?5:10;if(r.kind==='course'&&![3,18].includes(count)||r.holes!==count||!Array.isArray(r.decisions)||r.decisions.length!==count||r.decisions.some(d=>!d||!['tee','approach'].includes(d.type)||!kinds.includes(d.kind)||!validDiagnosis(d.diagnosis)||!finite(d.score,0,100)||!(d.regret===null||finite(d.regret))))return false;if(r.kind==='course'&&(!Number.isInteger(r.strokes)||r.strokes<count||r.strokes>100000||r.relative!==r.strokes-count*3))return false;if(r.excludedRetries!==undefined&&!finite(r.excludedRetries,0,100000))return false;seen.add(r.id);return true;}).slice(-ROUND_HISTORY_LIMIT);}catch{return[];}
 }
 export function completedRoundEntry(round,completedAt=new Date().toISOString()){
  if(!round||!round.schedule||round.answers?.length!==round.schedule.length)return null;
  const r=readRound(JSON.stringify({...round,status:'complete'}));if(!r)return null;
- const decisions=r.answers.map((a,i)=>({type:r.kind==='course'?'tee':SCENARIOS.find(s=>s.id===r.schedule[i].id).type,kind:a.kind,score:a.score,regret:a.regret}));
+ const decisions=r.answers.map((a,i)=>({type:r.kind==='course'?'tee':SCENARIOS.find(s=>s.id===r.schedule[i].id).type,kind:a.kind,score:a.score,regret:a.regret,...(a.diagnosis?{diagnosis:a.diagnosis}:{})}));
  const strokes=r.kind==='course'?r.answers.reduce((n,a)=>n+a.holeScore,0):undefined;
  const entry={id:r.id,kind:r.kind,version:r.version,model:r.decisionModel||'earlier-unrecorded',completedAt:r.completedAt||completedAt,recovered:!r.completedAt,profile:structuredClone(r.profile),holes:r.schedule.length,decisions,...(strokes!==undefined?{strokes,relative:strokes-r.schedule.length*3,excludedRetries:r.answers.reduce((n,a)=>n+Math.max(0,a.teeShots-1),0)}:{})};
  return readRoundHistory([entry])[0]||null;

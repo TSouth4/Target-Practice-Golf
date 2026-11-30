@@ -321,3 +321,9 @@ Reduced the preview overlay to 150 px on phones, stacked wind below the silhouet
 ### Ready for owner review: true green-edge measurements — v17.18.24
 
 Preview front/back now use nearest/farthest boundary points from the ball; numbers and leader endpoints share those results. Flag and scored geometry are unchanged; normal-game display policy remains untouched. Documented the required shared-boundary contract for kidney/L-shaped greens, which are not enabled yet. See [accuracy checks and next steps](docs/GREEN-SHAPE-CONTRACT.md). Next green work: owner verifies corrected leaders, then a shared irregular-shape foundation and fixed kidney example before randomization.
+
+### Ready for hosting: direction/carry diagnosis (17.18.25)
+- Compare direction at fixed carry and carry at fixed direction using the same seeded shots; allow both or inconclusive results.
+- Require repeated meaningful improvements, rank by estimated cost, and describe five-shot findings as practice clues.
+- Preserve optional evidence in saved answers/history; retain legacy saves and grades.
+- Dedicated carry lesson and richer scenario-specific lesson routing remain follow-up work after testing.

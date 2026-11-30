@@ -1,4 +1,6 @@
-# Correct front/back boundary measurements (17.18.24)
+# Direction and carry coaching evidence (17.18.25)
+
+New round recommendations compare direction changes at fixed carry and carry changes at fixed direction. Grades are unchanged. See [diagnosis notes](docs/DECISION-DIAGNOSIS.md).
 
 The fixed preview now labels the true nearest/farthest boundary points, with numbers and leader endpoints from the same geometry. Flag location and shot scoring are unchanged. Irregular shapes remain pending shared-boundary support. See [checks and requirements](docs/GREEN-SHAPE-CONTRACT.md).
 
@@ -38,7 +40,7 @@ Menu → Angled green preview opens three fixed, ungraded examples with eye-leve
 
 A persistent warning now explains when browser saving fails, offers retry and backup, and clears after all pending writes succeed. Play can continue without restarting or duplicating results. See [behavior and verification](docs/SAVE-FAILURE-RECOVERY.md).
 
-> **Current source:** this branch contains app **17.18.24**. See the [maintenance audit](docs/MAINTENANCE-AUDIT.md) for verified source, recovery findings and remaining checks. Older version sections below are historical. The latest hosted version has not been independently confirmed; merge into Work’s latest source while preserving hosted changes. Do not assume a default `main` download is current.
+> **Current source:** this branch contains app **17.18.25**. See the [maintenance audit](docs/MAINTENANCE-AUDIT.md) for verified source, recovery findings and remaining checks. Older version sections below are historical. The latest hosted version has not been independently confirmed; merge into Work’s latest source while preserving hosted changes. Do not assume a default `main` download is current.
 
 # More varied hole layouts (17.18.14)
 

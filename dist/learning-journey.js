@@ -1,6 +1,17 @@
+import {validDiagnosis} from './decision-diagnosis.js';
 import {MODEL_VERSION} from './progress.js';
 // Editorial recommendations; these never change a grade or a shot.
 export function learningRecommendation(decisions){
+ const measured=decisions.filter(d=>d.diagnosis&&validDiagnosis(d.diagnosis));
+ if(measured.length){
+  const candidates=['direction','carry'].map(axis=>({axis,rows:measured.filter(d=>d.diagnosis[axis].meaningful)})).map(r=>({...r,cost:r.rows.reduce((n,d)=>n+d.diagnosis[r.axis].gain,0)})).filter(r=>r.rows.length>=2).sort((a,b)=>b.cost-a.cost);
+  if(!candidates.length)return {lesson:null,title:'No clear repeated issue',text:'These choices do not show a clear repeated direction or carry issue. Try one change at a time and compare. Five shots are practice clues, not established habits.'};
+  const top=candidates[0],both=candidates.length===2&&candidates[1].cost>=top.cost*.8;
+  const carryLong=top.rows.filter(d=>d.diagnosis.carry.meaningful&&d.diagnosis.carry.change<0).length;
+  const lesson=both?'green':top.axis==='direction'?'room':carryLong>top.rows.length/2?'distance':'green';
+  return {lesson,title:both?'Practice direction and carry':top.axis==='direction'?'Check your aiming direction':'Check your intended carry',text:`Changing ${both?'direction alone and carry alone':top.axis==='direction'?'direction while keeping carry fixed':'carry while keeping direction fixed'} helped on repeated choices in this round. ${both?'Neither clearly stood out as the main issue.':`${top.rows.length} of your ${decisions.length} choices showed a worthwhile improvement from that change.`} Try one adjustment at a time and watch which misses it avoids or what next shot it leaves. Five shots are practice clues, not established habits.`};
+ }
+
  const kinds=['aggressive','conservative','refine','balanced'],counts=kinds.map(kind=>({kind,n:decisions.filter(d=>d.kind===kind).length})).sort((a,b)=>b.n-a.n),top=counts[0];
  if(!decisions.length||top.n<=decisions.length/2)return {lesson:null,title:'Explore one change at a time',text:'There is no clear majority tendency in this small round. Try changing direction with carry fixed, then carry with direction fixed. Predict what will happen to the misses before comparing.'};
  const ideas={aggressive:['room','Give danger more room','Leave room for normal misses around the most costly trouble, then check how much useful distance that safety costs.'],conservative:['distance','Distance versus safety','Safety has a price when it leaves a harder next shot. Compare the trouble you avoid with the distance you give up.'],refine:['green','Choosing an approach target','Judge the whole pattern rather than the flag alone. Compare the room for misses and the shot you leave.'],balanced:[null,'Keep testing your judgment','Several targets can be sensible. Predict how a small change affects the whole pattern, then compare rather than judging one ball.']};
