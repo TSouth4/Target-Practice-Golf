@@ -1,3 +1,4 @@
+import {optimizeStockClubs} from './stock-club-search.js';
 import {diagnoseDecision} from './decision-diagnosis.js';
 import {samples,evaluate,optimizeTargets} from './model.js';
 
@@ -7,8 +8,8 @@ export const SIMULATION_PROTOCOL=1;
 // Both targets use the same full seeded draw bank, including cached lesson guides.
 export async function calculateShot({aim,pattern,scenario,costs,seed},{guide=null,yieldControl=async()=>{}}={}){
  const draws=samples(SHOT_COUNT,seed),result=evaluate(aim,pattern,scenario,costs,draws,true);
- const best=guide||await optimizeTargets(aim,pattern,scenario,costs,draws,yieldControl);
+ const best=guide||await (pattern.stockOnly?optimizeStockClubs:optimizeTargets)(aim,pattern,scenario,costs,draws,yieldControl);
  const comparison={aim:best.aim,pattern:best.pattern,evaluated:best.evaluated,result:evaluate(best.aim,best.pattern,scenario,costs,draws,true)};
- if(!guide)comparison.diagnosis=await diagnoseDecision(aim,pattern,scenario,costs,draws,result,yieldControl);
+ if(!guide&&!pattern.stockOnly)comparison.diagnosis=await diagnoseDecision(aim,pattern,scenario,costs,draws,result,yieldControl);
  return{result,comparison};
 }

@@ -18,3 +18,10 @@ export function clubPattern(distance,p){
  const custom=p.customBag?{start:club.start,curve:club.curve*fraction,bias:club.bias*fraction,height:club.height,bigPct:club.bigPct,bigDirection:club.bigDirection,bigShift:club.bigShift*fraction,bigShort:club.bigShort*fraction,rho:club.rho}:{};
  return {...p,...custom,club:club.club,stockDistance:capacity(club),carry:Math.max(1,d-(carryMode?0:club.roll)),roll:club.roll,sdSide:club.sdSide*fraction,sdLong:club.sdLong*fraction};
 }
+
+// Isolated stock-shot trial: the existing bag and spread assumptions are retained.
+export function stockClubPattern(distance,p){
+ const club=trainingBag(p).filter(c=>c.stock-c.roll>=50).sort((a,b)=>Math.abs(a.stock-a.roll-distance)-Math.abs(b.stock-b.roll-distance)||a.stock-b.stock)[0];
+ if(!club)throw Error('No stock club is available.');
+ const shot=clubPattern(club.stock-club.roll,{...p,stockBag:[club],customBag:null,aimMode:'carry'});return {...shot,stockBag:p.stockBag,customBag:p.customBag};
+}

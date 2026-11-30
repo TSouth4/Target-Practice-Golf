@@ -332,3 +332,8 @@ Preview front/back now use nearest/farthest boundary points from the ball; numbe
 - Integrate the approved compact terrain-only green/flag/yardage/wind map into all main playable modes and interactive lessons.
 - Remove duplicate green yardage/weather tiles; retain hazard/dogleg information and accessible labeled details including firmness.
 - Preserve scoring, saved rounds, progress and assessment secrecy. Irregular green generation remains separate future work.
+
+### Ready for review: stock club selection trial (17.18.27)
+- Separate Menu → Club selection test, sharing the main practice view but replacing the carry slider with stock club choices.
+- Benchmark uses only the same offered full-stock clubs; existing shot patterns, costs and normal-mode calculations retained.
+- Session-only storage protects normal progress and rounds. Review usability and between-club choices before considering wider integration.

@@ -400,3 +400,10 @@ body:not(.immersive-mode) .course-with-depth .course-viewport{width:100%}.course
 .immersive-mode #courseBar{left:12px;right:auto;top:110px;width:max-content;max-width:calc(100% - 280px)}
 @media(max-width:760px){.immersive-mode #courseBar{left:8px;right:auto;top:110px;width:calc(100% - 164px);max-width:none;flex-direction:column;align-items:stretch;gap:6px}.immersive-mode .course-score-hud{margin-left:0;min-width:0;display:flex;flex-wrap:wrap;justify-content:space-between;text-align:left;gap:4px}.immersive-mode .course-round-actions{justify-content:space-between}}
 @media(max-height:500px) and (orientation:landscape){.immersive-mode #courseBar{top:78px;left:12px;right:auto;width:max-content;max-width:calc(100% - 280px)}}
+
+.club-trial #aimDepthWrap,.club-trial #menuToggle,.club-trial #editShotQuick,.club-trial #homeLogo,.club-trial #homeMenu,.club-trial #handicapField option[value="custom"],.club-trial #progressResult{display:none!important}
+.club-trial-note{padding:12px;margin:12px 0;background:#e8eddf;border-radius:8px;font-size:13px;line-height:1.6}
+#trialClubWrap{padding:12px 0}#trialClubWrap label{display:block;font-size:14px;font-weight:600}#trialClub{display:block;width:100%;margin-top:8px;min-height:48px;background:var(--white);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px}
+.club-trial .course-with-depth .course-viewport{width:100%}
+.immersive-mode #trialClubWrap{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);z-index:6;width:min(300px,calc(100% - 24px));padding:8px;background:#fffef9ed;border-radius:8px}
+@media(max-height:500px){.immersive-mode #trialClubWrap{bottom:84px;left:12px;transform:none;width:210px}}

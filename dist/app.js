@@ -1,3 +1,4 @@
+const CLUB_TRIAL=globalThis.TARGET_PRACTICE_CLUB_TRIAL===true;
 import {greenWindMarkup,greenReadoutDescription} from './green-wind-readout.js';
 import {HOLE_VARIETY_VERSION} from './hole-variety.js';
 import {snapshotProfile,savedBasicPattern} from './profile-snapshot.js';
@@ -127,7 +128,7 @@ function scene(){const key=state.scenario+':'+state.holeSeed+':'+state.layoutVer
 function currentConditions(){if(tutorial||tutorialReturn)return{...CALM};const slot=round?.schedule[round.index];return slot?.conditions||conditionsFor(round?round.profile.difficulty||'easy':state.difficulty,state.holeSeed^Array.from(state.scenario).reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0),7)^0x6137);}
 function previousRound(){return !!round&&round.decisionModel!==MODEL_VERSION;}
 function activeRolloutRules(){return previousRound()&&!tutorial&&!tutorialReturn&&!introduction?LEGACY_ROLLOUT:SURFACE_ROLLOUT;}
-function basic(){const profile=round&&!tutorial&&!tutorialReturn&&!introduction?round.profile:{handicap:state.basicHandicap,limit:state.basicLimits[state.basicHandicap]||DRIVER_LIMITS[state.basicHandicap]};return {...savedBasicPattern(profile,scene()),conditions:currentConditions(),rolloutRules:activeRolloutRules()};}
+function basic(){const profile=round&&!tutorial&&!tutorialReturn&&!introduction?round.profile:{handicap:state.basicHandicap,limit:state.basicLimits[state.basicHandicap]||DRIVER_LIMITS[state.basicHandicap]};return {...savedBasicPattern(profile,scene()),...(CLUB_TRIAL?{stockOnly:true}:{}),conditions:currentConditions(),rolloutRules:activeRolloutRules()};}
 function elevation(){return state.elevated?scene().elevationM:0;}
 function landscape(){return LANDSCAPES[state.landscape];}
 function num(v,a,b,fallback){return Number.isFinite(Number(v))?clamp(Number(v),a,b):fallback;}
@@ -170,12 +171,13 @@ function setSideTarget(x){
  state.aim={x:side,y:Math.sqrt(Math.max(1,distance*distance-side*side))};
 }
 function sided(x,unit='yd'){return Math.abs(x)<.01?'0 '+unit:`${Math.abs(x).toFixed(unit==='°'?1:0)}${unit==='°'?'°':' '+unit} ${x<0?'left':'right'}`;}
-function syncTargetDistance(){state.pattern.rolloutRules=activeRolloutRules();state.aim=fitTarget(state.aim,state.pattern);let p=patternAtTarget(state.aim,state.pattern);const carry=clamp(p.carry,50,330);if(Math.abs(carry-p.carry)>.0001){state.aim=aimAtDistance(state.aim,carry+(p.aimMode==='carry'?0:p.roll),p.aimXRange);p=patternAtTarget(state.aim,p);}state.pattern=p;}
+function syncTargetDistance(){state.pattern.rolloutRules=activeRolloutRules();state.aim=fitTarget(state.aim,state.pattern);let p=patternAtTarget(state.aim,state.pattern);const carry=clamp(p.carry,50,330);if(Math.abs(carry-p.carry)>.0001){state.aim=aimAtDistance(state.aim,carry+(p.aimMode==='carry'?0:p.roll),p.aimXRange);p=patternAtTarget(state.aim,p);}if(CLUB_TRIAL){state.aim=aimAtDistance(state.aim,p.carry,p.aimXRange);}state.pattern=p;}
 function depthRange(){const max=Math.min(scene().aimRange[1],reachLimit(state.pattern));return[Math.min(scene().aimRange[0],max),max];}
 function chooseDepth(carry){if(isCourse()&&round.review)return;if(round?.kind==='assessment'&&roundRecorded())return;state.aim=aimAtDistance(state.aim,clamp(Math.round(carry),...depthRange()),state.pattern.aimXRange);hasAim=true;syncTargetDistance();updateControls();dirty();}
 function updateControls(){
  syncTargetDistance();
  for(const el of document.querySelectorAll('[data-cost]'))el.value=state.costs[el.dataset.cost];
+ if(CLUB_TRIAL){const bag=trainingBag({...state.pattern,stockBag:undefined});$('trialClub').innerHTML=bag.filter(c=>c.stock-c.roll>=50).map(c=>`<option value="${c.stock-c.roll}">${c.club} · ${Math.round(c.stock-c.roll)} yd carry</option>`).join('');$('trialClub').value=String(state.pattern.stockDistance);$('trialClub').disabled=working||!!result;}
  $('aimX').min=(state.pattern.aimXRange||[-60,60])[0];$('aimX').max=(state.pattern.aimXRange||[-60,60])[1];$('aimX').value=state.aim.x;$('aimY').min=depthRange()[0];$('aimY').max=depthRange()[1];$('aimY').value=state.pattern.carry;
  $('basicHandicap').value=state.mode==='advanced'?'custom':state.basicHandicap;
  $('driverLimit').value=state.basicLimits[state.basicHandicap]||DRIVER_LIMITS[state.basicHandicap];
@@ -183,6 +185,7 @@ function updateControls(){
  updateLabels();
 }
 function updateLabels(){
+ if(CLUB_TRIAL)$('trialClub').disabled=working||!!result;
  closeGreenMapDetails();
  $('playProfileSummary').textContent=`${state.mode==='advanced'?'Custom shot':state.basicHandicap+' handicap'} · ${(state.pattern.conditions?.difficulty||state.difficulty).replace(/^./,c=>c.toUpperCase())}${!round?' · '+state.practiceFilter[0].toUpperCase()+state.practiceFilter.slice(1):''}`;
  $('continuePracticeMenu').hidden=!freeSession;$('continuePracticeMenu').disabled=working;
@@ -849,3 +852,5 @@ $('greenMapReadout').addEventListener('click',toggleGreenMapDetails);
 $('greenMapReadout').addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleGreenMapDetails(event);}});
 $('greenMap').addEventListener('pointerdown',event=>event.stopPropagation());
 $('course').addEventListener('pointerdown',closeGreenMapDetails);
+
+if(CLUB_TRIAL){$('trialClub').addEventListener('change',()=>{if(working||result)return;state.aim=aimAtDistance(state.aim,Number($('trialClub').value),state.pattern.aimXRange);hasAim=true;updateControls();dirty();});}
