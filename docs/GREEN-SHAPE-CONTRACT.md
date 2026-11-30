@@ -1,40 +1,31 @@
-# Green boundary accuracy and future shape contract — v17.18.24
+# Shared green shapes — 17.18.28
 
-## What changed now
+## Enabled
 
-The fixed preview's front/back now mean the nearest and farthest points on the actual ellipse boundary, measured horizontally from the ball. They are no longer intersections of a line through the green center. Flag distance/location is unchanged. The same boundary results supply both numbers and leader endpoints in the miniature.
+New layouts use `variety-v2`. Seed slots offer kidney, pear, rounded L, three angled-oval slots and two original-oval slots. A shape that does not fit safely keeps the previously validated green. This is a deterministic mix, not a guaranteed quota per round. Original balanced/wide/deep dimensions still vary.
 
-For the left/right tilted examples, displayed Front/Flag/Back change from 137/170/173 to **132/170/179 yd**. The wide example changes from 142/163/168 to **140/163/171 yd**. These are corrected measurement definitions, not changes to the actual green or shot outcomes.
+Missing layout versions and `variety-v1` retain their previous generation paths. Existing saved rounds and practice snapshots keep their layout version. New rounds and fresh holes opt into v2. Fixed Introduction, lesson and research examples remain unchanged. Standard dispersion, wind, rollout and stroke-cost assumptions are unchanged.
 
-`greenBoundaryExtremes` considers sampled local minima/maxima on the ellipse and numerically refines each before selecting the global nearest/farthest. It supports translated/rotated ellipses and an explicit player origin. Invalid geometry and unsupported declared geometry types are rejected. Current preview origin is the player at (0,0), in yards. These remain 2D terrain distances, not wind/elevation-adjusted carry instructions.
+## One boundary
 
-`greenBoundaryYardages` is the new explicit API used by the preview readout and its labeled details. Existing `greenYardages` keeps the legacy center-line definition for normal play and saved/reference scenarios until that display is deliberately integrated. No grading, geometry, physics, model version or storage format changed.
+Ellipses retain their established x/y/rx/ry representation and optional rotation in radians. Irregular greens use `geometryType: 'polygon'`, `boundaryVersion: 1`, and a counterclockwise `boundary` of local yard offsets around x/y, transformed by the same rotation. The stored polygon is the canonical playable surface; no consumer substitutes an ellipse or an imagined underlying smooth curve. Kidney/pear use 40 authored vertices. Rounded L corners are authored as sampled quadratic arcs; their resulting vertices define the scored boundary.
 
-## Checks
+The polygon must be finite, simple, nondegenerate, and strictly star-shaped with its center in the kernel. These restrictions make radial surface meshes safe for concave outlines. Arbitrary polygons with off-center kernels, holes, disconnected lobes and self-crossings are unsupported and rejected. Future geometry types need explicit consumer support.
 
-- Boundary points lie on the actual ellipse and their reported distances equal distance from the player.
-- Dense independent checks (12,000 perimeter samples per case/origin) verify that no sampled point is nearer/farther, covering fixed tilted examples, circles, offset/elongated greens and nonzero player origins. Circle cases also have analytic distance checks.
-- Miniature world endpoints match the new boundary API; rendered leader endpoints match the miniature's projected points. Flag values stay identical and the old API remains available.
-- Geometry/readout/guidance, syntax and packaged-asset checks passed. Chromium readout sweep passed three examples, three winds, normal/fullscreen and four viewport sizes, with aim independence and preserved storage. A phone screenshot of the corrected leader lines was visually reviewed.
+- Classification uses the exact polygon, with boundary points included and a small floating-point tolerance. Local bounding boxes speed up rejection of far-away shots.
+- Relief meshes/picking include every vertex direction, so triangles do not bridge concave cutouts. Interior relief remains illustrative; a hidden rear surface can be occluded from the ground-level view.
+- Main course fringe, putting surface, mowing clip, miniature and flag all use shared geometry. Fringe is decorative and not scored as green. Mowing follows orientation and is clipped to the actual outline.
+- Polygon front/back measurements check nearest points on every segment and farthest vertices, including nonzero player origins. Ellipse measurements retain their refined exact-extreme method. The miniature's leaders and yardages use the same points.
+- Flags prefer their prior relative angular position, but require at least three yards of boundary clearance; alternatives inside the lobes are checked when a notch makes that impossible. The entire surface must clear hazards, woods and OB; unsuccessful candidates fall back to the validated original. Fairway/shoreline scenery and review framing use transformed bounds.
+- The existing reachable target search evaluates actual lies on the new boundary; no new grading thresholds, putting physics or elevation effects are introduced. Putting costs remain the existing distance-based reference: they do not simulate a path across a concave notch, green contours or break. Include opposite-lobe shots in the next model review rather than treating shape support as putting-route validation.
 
-No live deployment or physical-device certification. Merge `feature/true-green-edges` into Work's latest hosted source while preserving its changes/private access, rebuild assets and deploy to the existing private site.
+The regular map uses true nearest/farthest boundary distances. Legacy `greenYardages` remains unchanged for old ovals; for polygons it delegates to actual boundary yardages.
 
-## What is NOT supported yet
+## Validation
 
-Actual geometry is still ellipse-based. Kidney/L-shaped/polygonal greens are not enabled. The new distance helper is not an arbitrary-shape engine, and drawing a different miniature alone would not make its scoring correct.
+- Independent inside/outside checks, L-notch scoring/relief/hazard checks, exact segment-extreme bounds, interior surface picking and invalid geometry rejection.
+- Generation sweep across every scenario and 64 seeds: valid flags, hazards, bounds and reachable targets; all five forms observed. Broader existing generator and save/backup checks also run.
+- Compared 96 null/v1 layouts against source commit b6b6f12, with exact geometry equality. For 32 of those cases, complete 4,000-shot outcomes/costs also matched exactly.
+- Chromium checks cover six fixed examples, three wind cases, desktop/phone/landscape, normal/fullscreen, readout privacy and storage. Actual main-app checks cover all four new forms in desktop/phone normal/fullscreen, plus a real shot/review. Device certification and hosted deployment remain separate.
 
-## Required before any irregular shape is enabled
-
-| Area | Requirement |
-| --- | --- |
-| One boundary source | Store a type-tagged, versioned playable boundary in yard coordinates. Any curve approximation needs a defined error tolerance. Never substitute an oval just because a consumer lacks support. |
-| Inside/outside and outline | The course artwork, miniature, shot lie classification and putting surface must use that boundary, including concave notches. Define consistent edge behavior. |
-| True distances | Find the nearest/farthest points over the entire boundary from the same player origin. For polygons, check segment projections as well as vertices; do not reuse ellipse-specific refinement blindly. |
-| Flag generation | Generate flags safely inside the real playable surface, avoiding notches, hazards and accidental off-green placement. |
-| Terrain and picking | Update surface meshes, picking, fringe, mowing clips, normal/fullscreen/overhead views and camera bounds together. Existing main-app shoulder/camera helpers still assume ellipse radii. |
-| Hazard/scenery clearance | Validate all hazard edges, vegetation setbacks and fairway/green joins against the actual boundary. A concave shape needs more than an oval bounding box. |
-| Target search and scoring | Keep valid reachable candidates across the real footprint and bailout area. Confirm green/rough/hazard outcomes and descriptions agree with the picture. Shape support does not itself add putting-break or elevation physics. |
-| Compatibility | Version new generation/geometry and define the display-distance policy. Preserve saved rounds and fixed teaching/research examples. |
-| Reference examples | Review fixed rotated ovals, kidney and L-shaped cases, including notches, edge flags, mirrored/offset layouts and short/long misses. Test invalid/self-crossing outlines before broad randomization. |
-
-Next: review the corrected miniature, then build the shared irregular-shape foundation and a fixed kidney example before enabling randomized irregular greens. Normal-game integration of the information widget is a separate approval/review step.
+Menu → Green shape preview contains repeatable angled, kidney, pear and L examples without saved results. Use these to discuss readability before expanding shapes further.

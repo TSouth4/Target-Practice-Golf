@@ -337,3 +337,11 @@ Preview front/back now use nearest/farthest boundary points from the ball; numbe
 - Separate Menu → Club selection test, sharing the main practice view but replacing the carry slider with stock club choices.
 - Benchmark uses only the same offered full-stock clubs; existing shot patterns, costs and normal-mode calculations retained.
 - Session-only storage protects normal progress and rounds. Review usability and between-club choices before considering wider integration.
+
+### Ready for hosting: shared angled and irregular greens (17.18.28)
+- New v2 layouts mix angled ovals, kidney, pear and rounded L greens, with safe fallback when hazards/woods leave insufficient room.
+- Shared canonical boundaries now drive classification, course surface/picking, fringe/mowing, miniature, flag and front/back measurements.
+- Preserve null/v1 seeded layouts, rounds, saves and fixed lessons. Keep existing physics, dispersion and grading assumptions.
+- Fixed Green shape preview examples support owner review; broader arbitrary polygons, multiple lobes and holes remain outside this geometry contract.
+
+- Next model review: examine opposite-lobe finishes on concave greens; the existing putting baseline uses distance, not an explicit route across a notch.

@@ -1,5 +1,5 @@
 // Opt-in layout version. Missing versions retain the original seeded geometry.
-export const HOLE_VARIETY_VERSION='variety-v1';
+export const HOLE_VARIETY_VERSION='variety-v2';
 export function varyGreen(g,seed){
  const shape=['balanced','wide','deep'][seed%3];
  if(shape==='wide'){g.rx=Math.max(g.rx,23+seed%5);g.ry=11+seed%3;}

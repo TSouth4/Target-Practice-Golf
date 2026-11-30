@@ -1,3 +1,4 @@
+import {greenBoundaryYardages} from './guidance.js';
 import {snapshotProfile,savedBasicPattern,pinLegacyProfile} from './profile-snapshot.js';
 import {MODEL_VERSION} from './progress.js';
 import {CONDITIONS_VERSION,conditionsFor,validConditionSchedule,windEffect} from './conditions.js';
@@ -44,7 +45,7 @@ export function courseDistanceRange(profile,id,conditions=null,long=false){
 function courseHoleSeed(id,initial,range,layoutVersion){
  const base=SCENARIOS.find(s=>s.id===id);let best=initial,penalty=Infinity;
  for(let n=0;n<256;n++){
-  const seed=initial+n,s=generateScenario(base,seed,layoutVersion),distance=Math.hypot(s.pin.x,s.pin.y),front=Math.hypot(s.green.x,s.green.y-s.green.ry+3),miss=Math.max(0,range.min-distance,distance-range.max)+Math.max(0,front-range.available)*2;
+  const seed=initial+n,s=generateScenario(base,seed,layoutVersion),distance=Math.hypot(s.pin.x,s.pin.y),front=s.green.rotation||s.green.geometryType==='polygon'?greenBoundaryYardages(s)[0].distance:Math.hypot(s.green.x,s.green.y-s.green.ry+3),miss=Math.max(0,range.min-distance,distance-range.max)+Math.max(0,front-range.available)*2;
   if(miss<penalty){best=seed;penalty=miss;}if(miss===0)return{seed,matched:true};
  }
  // Very short/unusual custom bags can fall outside the authored layout range.

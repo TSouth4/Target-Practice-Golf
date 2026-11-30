@@ -1,3 +1,4 @@
+import {greenBounds} from './green-geometry.js';
 import {random,inPoly,lie} from './model.js';
 export const LANDSCAPES={
  woodland:{name:'East Coast woodland',sky:['#aebfd0','#e6e7d6'],rough:['#789357','#627d42'],fairway:['#639843','#87bd57'],ground:'#c7d7ad',recovery:'#386344',tree:['#274b38','#386344','#547b48'],shape:'broadleaf',density:1,sand:['#e5ca98','#fff0c6'],water:['#397f9b','#81c7d4']},
@@ -9,6 +10,7 @@ export const LANDSCAPES={
 };
 export function fairwaySection(s,y){
  const xs=[];for(let i=0;i<s.fairway.length;i++){const a=s.fairway[i],b=s.fairway[(i+1)%s.fairway.length];if(y>=Math.min(a[1],b[1])&&y<=Math.max(a[1],b[1])&&a[1]!==b[1])xs.push(a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]));}
+ if(s.green.rotation||s.green.geometryType==='polygon'){const b=greenBounds(s.green);if(y>=b.minY-10&&y<=b.maxY+10)xs.push(b.minX-8,b.maxX+8);return xs.length?[Math.min(...xs),Math.max(...xs)]:[b.minX,b.maxX];}
  if(Math.abs(y-s.green.y)<=s.green.ry+10){const width=s.green.rx+8;xs.push(s.green.x-width,s.green.x+width);}
  return xs.length?[Math.min(...xs),Math.max(...xs)]:[s.green.x-s.green.rx,s.green.x+s.green.rx];
 }

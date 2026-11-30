@@ -1,4 +1,7 @@
-# Stock club selection trial (17.18.27)
+# Angled and irregular green variety (17.18.28)
+
+New layouts mix angled ovals, kidney, pear and rounded L-shaped greens. The course, scoring and miniature share each actual boundary. Existing saved layouts retain their original greens. Menu → **Green shape preview** provides fixed examples. See [shape contract and validation](docs/GREEN-SHAPE-CONTRACT.md).
+
 
 Menu → **Club selection test** opens a session-only practice page with stock clubs instead of the carry slider. Normal modes and browser saves stay separate. See [trial notes](docs/STOCK-CLUB-TRIAL.md).
 
@@ -46,7 +49,7 @@ Menu → Angled green preview opens three fixed, ungraded examples with eye-leve
 
 A persistent warning now explains when browser saving fails, offers retry and backup, and clears after all pending writes succeed. Play can continue without restarting or duplicating results. See [behavior and verification](docs/SAVE-FAILURE-RECOVERY.md).
 
-> **Current source:** this branch contains app **17.18.27**. See the [maintenance audit](docs/MAINTENANCE-AUDIT.md) for verified source, recovery findings and remaining checks. Older version sections below are historical. The latest hosted version has not been independently confirmed; merge into Work’s latest source while preserving hosted changes. Do not assume a default `main` download is current.
+> **Current source:** this branch contains app **17.18.28**. See the [maintenance audit](docs/MAINTENANCE-AUDIT.md) for verified source, recovery findings and remaining checks. Older version sections below are historical. The latest hosted version has not been independently confirmed; merge into Work’s latest source while preserving hosted changes. Do not assume a default `main` download is current.
 
 # More varied hole layouts (17.18.14)
 

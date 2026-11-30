@@ -17,7 +17,7 @@ const conditions=()=>{const sign=$('studyWind').value==='right-forward'?1:-1;ret
 const base=()=>({...basicPattern($('studyProfile').value,scene),aimMode:'carry',conditions:conditions()});
 function project(p){return $('studyView').value==='map'?{x:480+p.x*6,y:530-(p.y-95)*4.5}:projectSurface(scene,p,8);}
 const polygon=points=>points.map(([x,y])=>{const p=project({x,y});return `${p.x.toFixed(2)},${p.y.toFixed(2)}`;}).join(' ');
-function initialize(){closeReadoutDetails();$('studyStatus').removeAttribute('data-wind-explanation');scene=greenShapeScene($('studyExample').value);aim={x:scene.green.x,y:scene.green.y};answer=null;$('studyResult').hidden=true;$('studyStatus').textContent='Choose a target to inspect the same shot model on an angled green.';render();}
+function initialize(){closeReadoutDetails();$('studyStatus').removeAttribute('data-wind-explanation');scene=greenShapeScene($('studyExample').value);aim={x:scene.green.x,y:scene.green.y};answer=null;$('studyResult').hidden=true;$('studyStatus').textContent='Choose a target to inspect the same shot model on this green.';render();}
 function render(){
  $('studyCourse').setAttribute('viewBox',!fullScreen&&matchMedia('(max-width: 500px)').matches?'0 -240 960 820':'0 0 960 580');
  const map=$('studyView').value==='map',pin=project(scene.pin),target=project(aim),camera=project({x:0,y:0});

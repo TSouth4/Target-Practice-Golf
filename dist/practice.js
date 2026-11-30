@@ -1,3 +1,5 @@
+import {applyGreenShape} from './green-shape-generation.js';
+import {greenBounds} from './green-geometry.js';
 import {HOLE_VARIETY_VERSION} from './hole-variety.js';
 import {SCENARIOS,random,segmentHitsPoly,inPoly} from './model.js';
 import {decorateScenario,LANDSCAPES,shorelineWater,fairwaySection} from './landscape.js';
@@ -14,9 +16,9 @@ export function nextScenario(id,filter='mixed',seed=1,recent=[]){
 }
 export function generateScenario(base,seed=0,layoutVersion=null){
  if(base.shoreline){
-  const source=SCENARIOS.find(s=>s.id===base.source),s=generateScenario(source,seed,layoutVersion),side=random(seed^0x193a)()<.5?-1:1,near=45,far=s.green.y+s.green.ry+15;
+  const source=SCENARIOS.find(s=>s.id===base.source),s=generateScenario(source,seed,layoutVersion),side=random(seed^0x193a)()<.5?-1:1,near=45,far=(s.green.rotation||s.green.geometryType==='polygon'?greenBounds(s.green).maxY:s.green.y+s.green.ry)+15;
   const rows=[near,...Array.from({length:Math.ceil((far-near)/12)},(_,i)=>near+(i+1)*12).filter(y=>y<far),far],outer=s.bounds[side<0?0:1]+(side<0?1:-1);
-  const inner=rows.map(y=>{const [l,r]=fairwaySection(s,y),edge=side<0?l:r,greenEdge=s.green.x+side*(s.green.rx+6),x=side<0?Math.min(edge-6,greenEdge):Math.max(edge+6,greenEdge);return[side<0?Math.max(outer+2,x):Math.min(outer-2,x),y];});
+  const inner=rows.map(y=>{const [l,r]=fairwaySection(s,y),edge=side<0?l:r,greenEdge=s.green.rotation||s.green.geometryType==='polygon'?(side<0?greenBounds(s.green).minX-6:greenBounds(s.green).maxX+6):s.green.x+side*(s.green.rx+6),x=side<0?Math.min(edge-6,greenEdge):Math.max(edge+6,greenEdge);return[side<0?Math.max(outer+2,x):Math.min(outer-2,x),y];});
   const clearance=[...inner.map(([x,y])=>[x-side*3,y]),[outer,far],[outer,near]],blocked=h=>h.poly.some((p,i)=>{const q=h.poly[(i+1)%h.poly.length];return segmentHitsPoly({x:p[0],y:p[1]},{x:q[0],y:q[1]},clearance);})||inPoly({x:clearance[0][0],y:clearance[0][1]},h.poly);
   s.hazards=s.hazards.filter(h=>h.kind!=='water'&&(h.kind!=='bunker'||!touchesGreen(h.poly,s)&&!blocked(h)));s.labels=s.labels.filter(l=>!['WATER','CREEK','SAND'].includes(l.text));for(const h of s.hazards.filter(h=>h.kind==='bunker'))s.labels.push({x:h.poly.reduce((n,p)=>n+p[0]/h.poly.length,0),y:h.poly.reduce((n,p)=>n+p[1]/h.poly.length,0),text:'SAND'});
   const poly=[...inner,[outer,far],[outer,near]],dropY=30,[l,r]=fairwaySection(s,dropY);s.hazards.unshift({kind:'water',label:side<0?'Left shoreline':'Right shoreline',poly,reliefBank:inner,reliefSide:side,drop:{x:(l+r)/2,y:dropY}});
@@ -25,8 +27,8 @@ export function generateScenario(base,seed=0,layoutVersion=null){
  }
  const s=structuredClone(base);s.elevationM=base.type==='tee'?9:8;s.variantSeed=seed;
  if(!seed)return decorateScenario(s);
- if(base.type==='tee')return generateTeeScenario(base,seed,layoutVersion===HOLE_VARIETY_VERSION);
- return generateApproachScenario(base,seed,layoutVersion===HOLE_VARIETY_VERSION);
+ const variety=['variety-v1',HOLE_VARIETY_VERSION].includes(layoutVersion),generated=base.type==='tee'?generateTeeScenario(base,seed,variety):generateApproachScenario(base,seed,variety);
+ return layoutVersion===HOLE_VARIETY_VERSION?applyGreenShape(generated,seed):generated;
 }
 
 export function nextLandscape(current,seed,scenario=null){

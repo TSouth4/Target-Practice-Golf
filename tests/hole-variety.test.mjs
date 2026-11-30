@@ -27,7 +27,7 @@ test('gentle bends keep both directions and are less severe than the same legacy
 });
 test('layout version survives learning/course/free-practice saves; missing versions retain legacy generation',()=>{
  for(const factory of [p=>createRound('assessment',1234,p),p=>createCourse(1234,p)]){
-  for(const version of [undefined,HOLE_VARIETY_VERSION]){const r=factory({handicap:'20',limit:225,...(version?{layoutVersion:version}:{})}),saved=r.kind==='course'?readCourse(JSON.stringify(r)):readRound(JSON.stringify(r));assert.ok(saved);assert.equal(saved.profile.layoutVersion,version);const slot=saved.schedule[0],base=SCENARIOS.find(s=>s.id===slot.id);assert.deepEqual(generateScenario(base,slot.holeSeed,saved.profile.layoutVersion),generateScenario(base,slot.holeSeed,version));}
+  for(const version of [undefined,'variety-v1',HOLE_VARIETY_VERSION]){const r=factory({handicap:'20',limit:225,...(version?{layoutVersion:version}:{})}),saved=r.kind==='course'?readCourse(JSON.stringify(r)):readRound(JSON.stringify(r));assert.ok(saved);assert.equal(saved.profile.layoutVersion,version);const slot=saved.schedule[0],base=SCENARIOS.find(s=>s.id===slot.id);assert.deepEqual(generateScenario(base,slot.holeSeed,saved.profile.layoutVersion),generateScenario(base,slot.holeSeed,version));}
  }
  const free=practiceSnapshot({scenario:'bend',holeSeed:17,seed:1234,landscape:'woodland',aim:{x:0,y:200},practiceFilter:'tee',recent:['bend'],layoutVersion:HOLE_VARIETY_VERSION},true);assert.equal(readPractice(JSON.stringify(free)).layoutVersion,HOLE_VARIETY_VERSION);
 });
