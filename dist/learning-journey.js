@@ -18,7 +18,7 @@ export function learningRecommendation(decisions){
  const [lesson,title,principle]=ideas[top.kind];return {lesson,title,text:`${top.n} of your ${decisions.length} choices were ${top.kind==='balanced'?'strong':top.kind==='refine'?'in need of refinement':'too '+top.kind}. ${principle} This is a practice clue, not an established habit.`};
 }
 const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
-export function assessmentSetting(profile){return JSON.stringify(canonical({handicap:profile.handicap,limit:profile.limit,difficulty:profile.difficulty||'easy',shotMode:profile.shotMode||'handicap',...(profile.challengeVersion?{challengeVersion:profile.challengeVersion}:{}),...(profile.shotMode==='custom'?{bag:profile.bag}:{})}));}
+export function assessmentSetting(profile){return JSON.stringify(canonical({handicap:profile.handicap,limit:profile.limit,difficulty:profile.difficulty||'easy',shotMode:profile.shotMode||'handicap',...(profile.challengeVersion?{challengeVersion:profile.challengeVersion}:{}),...(profile.layoutVersion?{layoutVersion:profile.layoutVersion}:{}),...(profile.shotMode==='custom'?{bag:profile.bag}:{})}));}
 export function comparableAssessments(history,current){
  if(!current||current.kind!=='assessment'||current.model!==MODEL_VERSION)return {baseline:null,latest:null};
  const rows=history.filter(r=>r.kind==='assessment'&&r.model===current.model&&r.version===current.version&&assessmentSetting(r.profile)===assessmentSetting(current.profile)).sort((a,b)=>Date.parse(a.completedAt)-Date.parse(b.completedAt));

@@ -4,7 +4,7 @@ import {snapshotProfile,savedBasicPattern,pinLegacyProfile} from './profile-snap
 import {MODEL_VERSION} from './progress.js';
 import {CONDITIONS_VERSION,conditionsFor,validConditionSchedule,windEffect} from './conditions.js';
 import {validPlayerProfile} from './shot-editor.js';
-import {SCENARIOS,random,outcome,remaining,DEFAULT_COSTS,basicPattern,patternAtTarget} from './model.js';
+import {SCENARIOS,random,outcome,remaining,heavyRoughAt,DEFAULT_COSTS,basicPattern,patternAtTarget} from './model.js';
 import {generateScenario} from './practice.js';
 import {reachLimit} from './bag.js';
 import {baselineStrokes} from './strokes-baseline.js';
@@ -77,6 +77,7 @@ export function recordCourseShot(c,points,s,decision,aim,pattern){
  let finish=null,penalty=0;
  if(selected.kind==='water'){const drop=o.drop;if(!drop)throw new Error('Water outcome has no relief location');penalty=1;finish=simulateFinish(o.dropKind||'rough',Math.hypot(drop.x-s.pin.x,drop.y-s.pin.y),seed^0x783abc,remaining(drop,s,DEFAULT_COSTS,o.dropKind||'rough'));finish.drop={...drop};}
  else if(selected.kind!=='ob')finish=simulateFinish(selected.kind,Math.hypot(selected.x-s.pin.x,selected.y-s.pin.y),seed^0x783abc,remaining(selected,s,DEFAULT_COSTS,selected.kind));
+ if(finish?.kind==='rough'){const area=heavyRoughAt(selected.kind==='water'?o.drop:selected,s);if(area){finish.heavyRough=true;finish.recoveryLabel=area.label;}}
  const attempt={selected,decision,aim:{...aim},pattern:structuredClone(pattern),penalty:selected.kind==='ob'?1:penalty};c.current.attempts.push(attempt);
  if(selected.kind==='ob')c.current.strokes+=2;
  else c.current.strokes+=1+penalty+finish.strokes;
@@ -93,12 +94,12 @@ export function readCourse(raw){
   const shot=p=>point(p)&&point(p.landing)&&['fairway','green','rough','bunker','trees','water','ob'].includes(p.kind);
   const decision=d=>d&&(d.plainFeedback===undefined||typeof d.plainFeedback==='boolean')&&(d.adjustment===undefined||typeof d.adjustment==='string'&&d.adjustment.length<=3000)&&['balanced','aggressive','conservative','refine'].includes(d.kind)&&['label','reason','action'].every(k=>typeof d[k]==='string'&&d[k].length<12000)&&Number.isFinite(d.score)&&d.score>=0&&d.score<=100&&(d.regret===null||Number.isFinite(d.regret)&&d.regret>=0);
   const attempt=a=>a&&shot(a.selected)&&point(a.aim)&&a.pattern&&['carry','roll','sdSide','sdLong','height','start','curve','bias','rho'].every(k=>Number.isFinite(a.pattern[k]))&&a.pattern.carry>0&&decision(a.decision)&&a.penalty===(['water','ob'].includes(a.selected.kind)?1:0);
-  const finish=f=>f&&integer(f.strokes,0,8)&&integer(f.putts,0,4)&&integer(f.offGreen,0,8)&&f.putts+f.offGreen===f.strokes&&Number.isFinite(f.distance)&&f.distance>=0&&Number.isFinite(f.reference)&&f.reference>=0&&['green','fairway','rough','bunker','trees'].includes(f.kind);
+  const finish=f=>f&&(f.heavyRough===undefined||typeof f.heavyRough==='boolean')&&(f.recoveryLabel===undefined||typeof f.recoveryLabel==='string'&&f.recoveryLabel.length<=100)&&integer(f.strokes,0,8)&&integer(f.putts,0,4)&&integer(f.offGreen,0,8)&&f.putts+f.offGreen===f.strokes&&Number.isFinite(f.distance)&&f.distance>=0&&Number.isFinite(f.reference)&&f.reference>=0&&['green','fairway','rough','bunker','trees'].includes(f.kind);
   const validAttempts=arr=>Array.isArray(arr)&&arr.length>0&&arr.length<1000&&arr.every(attempt)&&arr.slice(0,-1).every(a=>a.selected.kind==='ob');
   if(c?.kind!=='course'||![...EIGHTEEN_HOLE_VERSIONS,LEGACY_COURSE_VERSION].includes(c.version)||!['active','complete'].includes(c.status)||!integer(c.seed,1)||typeof c.id!=='string'||!c.id.length||c.id.length>60)return null;
   if(!validPlayerProfile(c.profile))return null;
   const holes=c.version===LEGACY_COURSE_VERSION?3:COURSE_HOLES;
-  if(!Array.isArray(c.schedule)||c.schedule.length!==holes||!integer(c.index,0,holes-1)||c.schedule.some(s=>!(c.version===LEGACY_COURSE_VERSION?['tucked','water','split']:[...COURSE_FAMILIES,...(['challenge-v1',CHALLENGE_VERSION].includes(c.profile.challengeVersion)?['peninsula']:[])]).includes(s.id)||!integer(s.holeSeed,1)||!integer(s.drawSeed,1)||!integer(s.finishSeed,1)||!['woodland','coast','desert','mountain'].includes(s.landscape))||new Set(c.schedule.map(s=>s.landscape)).size!==1)return null;
+  if(!Array.isArray(c.schedule)||c.schedule.length!==holes||!integer(c.index,0,holes-1)||c.schedule.some(s=>!(c.version===LEGACY_COURSE_VERSION?['tucked','water','split']:[...COURSE_FAMILIES,...(['challenge-v1',CHALLENGE_VERSION].includes(c.profile.challengeVersion)?['peninsula']:[])]).includes(s.id)||!integer(s.holeSeed,1)||!integer(s.drawSeed,1)||!integer(s.finishSeed,1)||!['woodland','coast','desert','mountain',...(c.profile.layoutVersion==='variety-v3'?['links']:[])].includes(s.landscape))||new Set(c.schedule.map(s=>s.landscape)).size!==1)return null;
   if(c.version===COURSE_VERSION&&c.schedule.some(s=>!['long','standard'].includes(s.distanceBand)))return null;
   if(!validConditionSchedule(c.profile,c.schedule)||c.review&&c.profile.difficulty&&c.profile.difficulty!=='easy'&&JSON.stringify(c.review.pattern.conditions||null)!==JSON.stringify(c.schedule[c.index].conditions||null))return null;
   if(!Array.isArray(c.answers)||c.answers.length>holes||c.answers.some((a,i)=>a.index!==i||a.par!==3||!integer(a.holeScore,1)||!validAttempts(a.attempts)||!finish(a.finish)||!shot(a.selected)||a.teeShots!==a.attempts.length||a.penalties!==a.attempts.reduce((n,t)=>n+t.penalty,0)||a.holeScore!==a.teeShots+a.penalties+a.finish.strokes||a.score!==a.attempts[0].decision.score||a.kind!==a.attempts[0].decision.kind||a.regret!==a.attempts[0].decision.regret))return null;
@@ -118,7 +119,7 @@ export function courseFinishHeadline(review){
  if(!f.strokes)return review.strokes===1?'Hole in one!':`Holed tee shot for ${result}`;
  if(!f.putts)return `Simulated hole-out for ${result}`;
  if(!f.offGreen)return `Simulated ${f.putts}-putt for ${result}`;
- const shot=f.kind==='bunker'?'bunker shot':f.kind==='trees'?'recovery shot':f.distance>60?'approach':'chip / pitch';
+ const shot=f.heavyRough?'recovery shot':f.kind==='bunker'?'bunker shot':f.kind==='trees'?'recovery shot':f.distance>60?'approach':'chip / pitch';
  return `Simulated ${f.offGreen} ${shot}${f.offGreen===1?'':'s'} + ${f.putts} putt${f.putts===1?'':'s'} for ${result}`;
 }
 
@@ -134,6 +135,6 @@ export function courseFinishDistance(review){
   const feet=f.distance*3;
   return `${prefix}${feet<1?'Under 1':Math.round(feet)} ft putt remaining.`;
  }
- const shot=f.kind==='bunker'?'bunker shot':f.kind==='trees'?'recovery shot':f.distance>60?'approach':'chip / pitch';
- return `${prefix}${Math.max(1,Math.round(f.distance))} yd ${shot} remaining.`;
+ const shot=f.heavyRough?'recovery shot':f.kind==='bunker'?'bunker shot':f.kind==='trees'?'recovery shot':f.distance>60?'approach':'chip / pitch';
+ return f.heavyRough?`${prefix}${Math.max(1,Math.round(f.distance))} yd remaining from ${(f.recoveryLabel||'heavy rough').toLowerCase()}.`:`${prefix}${Math.max(1,Math.round(f.distance))} yd ${shot} remaining.`;
 }

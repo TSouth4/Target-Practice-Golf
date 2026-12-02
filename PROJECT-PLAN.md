@@ -360,3 +360,9 @@ Preview front/back now use nearest/farthest boundary points from the ball; numbe
 - Add straight/gentle/sharper crossings sloping in both directions via a new immutable seeded family.
 - Show near/far bank distances along the chosen aim line, clearly marked as terrain measurements; retain stable label placement.
 - New pool version v2 opts in; preserve earlier creek layouts, v1 pools and saved schedules. Scoring/optimization use the actual sloping water polygon.
+
+### Ready for hosting: recovery content and owner review examples (17.18.32)
+- Add treeless Scottish links to new v3 layouts/courses, plus occasional Medium/Hard recovery patches in other environments with matching grass/scrub/gravel artwork.
+- Score heavy rough as a harder next shot and reduced rollout, without automatic penalties or lost balls. Medium/Hard cost multipliers are illustrative and remain on the validation list.
+- Prepare seven repeatable, disposable recommendation/content examples under Menu → New content + review examples. Owner feedback on these is next, especially concave-green putting routes and recovery-cost realism.
+- Preserve old layouts/rounds and separate assessment baselines by layout version; review examples do not alter normal progress.

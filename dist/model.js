@@ -64,13 +64,15 @@ export function segmentPolyEntry(a,b,poly){
 export function segmentHitsPoly(a,b,poly){return segmentPolyEntry(a,b,poly)!==null;}
 export function inGreen(p,s){if(s.green.geometryType!==undefined&&!['ellipse','polygon'].includes(s.green.geometryType))throw Error('Unsupported green boundary geometry');return s.green.geometryType==='polygon'?greenContains(p,s.green):s.green.rotation?greenLevel(p,s.green)<=1:((p.x-s.green.x)/s.green.rx)**2+((p.y-s.green.y)/s.green.ry)**2<=1;}
 export function lie(p,s){if(p.x<s.bounds[0]||p.x>s.bounds[1]||p.y<0||p.y>s.maxY+100)return 'ob';for(const h of s.hazards)if(inPoly(p,h.poly))return h.kind;if(inGreen(p,s))return 'green';return inPoly(p,s.fairway)?'fairway':'rough';}
+export function heavyRoughAt(p,s){return s.recoveryAreas?s.hazards.find(h=>h.heavyRough&&inPoly(p,h.poly)):null;}
 export function remaining(p,s,c,kind=lie(p,s)){
  const d=Math.hypot(p.x-s.pin.x,p.y-s.pin.y);
  if(kind==='green')return Math.max(1,baselineStrokes('green',d)+c.puttBase);
  const base=fairwayRemaining(d,c);
  const woods=kind==='trees'?s.hazards.find(h=>h.forest&&inPoly(p,h.poly)):null;
  const lieExtra=['rough','bunker','trees'].includes(kind)?baselineStrokes(kind,d)-baselineStrokes('fairway',d)+(c[kind]||0):0;
- return base+lieExtra*(woods?.recoveryMultiplier||1);
+ const heavy=kind==='rough'?heavyRoughAt(p,s):null;
+ return base+lieExtra*(woods?.recoveryMultiplier||heavy?.recoveryMultiplier||1);
 }
 // Default costs use the documented distance/lie table. Optional custom offsets
 // are teaching adjustments, not measured handicap-conditioned benchmarks.
@@ -87,12 +89,12 @@ export function shotAt(aim,p,z,s=null){
  const carry=Math.max(1,p.carry+longitudinal);
  const offset=carry*Math.tan(p.start*Math.PI/180)+p.curve+p.bias+p.sdSide*z.z1*factor+(big?sign*p.bigShift:0);
  const wind=windEffect(aim,p,carry),landing={x:sin*carry+cos*offset+wind.x,y:cos*carry-sin*offset+wind.y};
- const roll=rolloutDistance(p,s?lie(landing,s):'fairway'),stock={x:sin*(carry+p.roll)+cos*offset,y:cos*(carry+p.roll)-sin*offset};
+ const roll=s&&heavyRoughAt(landing,s)?0:rolloutDistance(p,s?lie(landing,s):'fairway'),stock={x:sin*(carry+p.roll)+cos*offset,y:cos*(carry+p.roll)-sin*offset};
  // Preserve old round samples exactly; new neutral weather shares identical ground rules.
  const legacy=p.rolloutRules===LEGACY_ROLLOUT,stockPath=legacy?(!p.conditions||p.conditions.difficulty==='easy'):roll===p.roll&&wind.x===0&&wind.y===0;
  let end=stockPath?stock:{x:landing.x+sin*roll,y:landing.y+cos*roll};
  if(s&&usesSurfaceRollout(p)){
-  let contact=null;for(const h of s.hazards)if(['bunker','trees'].includes(h.kind)){const entry=segmentPolyEntry(landing,end,h.poly);if(entry&&(!contact||Math.hypot(entry.x-landing.x,entry.y-landing.y)<Math.hypot(contact.x-landing.x,contact.y-landing.y)))contact=entry;}if(contact)end={x:contact.x+(end.x-contact.x)*1e-6,y:contact.y+(end.y-contact.y)*1e-6};
+  let contact=null;for(const h of s.hazards)if(['bunker','trees'].includes(h.kind)||h.heavyRough){const entry=segmentPolyEntry(landing,end,h.poly);if(entry&&(!contact||Math.hypot(entry.x-landing.x,entry.y-landing.y)<Math.hypot(contact.x-landing.x,contact.y-landing.y)))contact=entry;}if(contact)end={x:contact.x+(end.x-contact.x)*1e-6,y:contact.y+(end.y-contact.y)*1e-6};
  }
  return {...end,landing,big};
 }
@@ -120,7 +122,7 @@ export function evaluate(aim,p,s,c,zs,collect=false){
    costs.nextShot+=base;
    if(['rough','bunker','trees','water'].includes(o.kind))costs[o.kind]+=v-1-base;
   }
-  if(v!==null)subtotal+=v;vals.push(v);if(collect)points.push({...end,...o.finish,kind:o.kind});
+  if(v!==null)subtotal+=v;vals.push(v);if(collect)points.push({...end,...o.finish,kind:o.kind,...(o.kind==='rough'&&heavyRoughAt(end,s)?{heavyRough:true}:{})});
  }
  const n=zs.length,pob=counts.ob/n;
  // Repeating the same strategy after stroke-and-distance: E = (nonOB + 2*pOB)/(1-pOB).

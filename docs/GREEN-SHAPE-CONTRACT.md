@@ -1,5 +1,7 @@
 # Shared green shapes — 17.18.28
 
+Update in 17.18.32: new layout v3 wraps the same v2 green boundaries and adds environment/difficulty-specific recovery areas. V2 boundary generation remains unchanged. See [recovery notes](RECOVERY-AREAS.md).
+
 ## Enabled
 
 New layouts use `variety-v2`. Seed slots offer kidney, pear, rounded L, three angled-oval slots and two original-oval slots. A shape that does not fit safely keeps the previously validated green. This is a deterministic mix, not a guaranteed quota per round. Original balanced/wide/deep dimensions still vary.

@@ -1,4 +1,7 @@
-# Diagonal creek challenges (17.18.31)
+# Recovery areas, Scottish links and fixed review examples (17.18.32)
+
+New v3 layouts support occasional heavy rough or environment-specific scrub, plus a treeless Scottish links environment. Menu → **New content + review examples** opens seven fixed disposable examples. Recovery costs are teaching estimates for review; normal saves and older layouts remain separate. See [recovery notes](docs/RECOVERY-AREAS.md).
+
 
 New creek layouts mix straight, gentle and sharper banks in both directions. Their on-course labels measure the near/far banks along your aim line and update as you aim. Existing saved layouts remain unchanged. See [creek notes](docs/DIAGONAL-CREEKS.md).
 
@@ -58,7 +61,7 @@ Menu → Angled green preview opens three fixed, ungraded examples with eye-leve
 
 A persistent warning now explains when browser saving fails, offers retry and backup, and clears after all pending writes succeed. Play can continue without restarting or duplicating results. See [behavior and verification](docs/SAVE-FAILURE-RECOVERY.md).
 
-> **Current source:** this branch contains app **17.18.31**. See the [maintenance audit](docs/MAINTENANCE-AUDIT.md) for verified source, recovery findings and remaining checks. Older version sections below are historical. The latest hosted version has not been independently confirmed; merge into Work’s latest source while preserving hosted changes. Do not assume a default `main` download is current.
+> **Current source:** this branch contains app **17.18.32**. See the [maintenance audit](docs/MAINTENANCE-AUDIT.md) for verified source, recovery findings and remaining checks. Older version sections below are historical. The latest hosted version has not been independently confirmed; merge into Work’s latest source while preserving hosted changes. Do not assume a default `main` download is current.
 
 # More varied hole layouts (17.18.14)
 

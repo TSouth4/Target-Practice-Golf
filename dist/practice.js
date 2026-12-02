@@ -1,3 +1,4 @@
+import {addRecoveryAreas,RECOVERY_LAYOUT_VERSION} from './recovery-areas.js';
 import {createChallenge,challengeFamily} from './challenge-variety.js';
 import {applyGreenShape} from './green-shape-generation.js';
 import {greenBounds} from './green-geometry.js';
@@ -16,7 +17,8 @@ export function nextScenario(id,filter='mixed',seed=1,recent=[]){
  const recentFamilies=recent.slice(-2).map(challengeFamily),different=fresh.filter(key=>!recentFamilies.includes(challengeFamily(key)));if(different.length)fresh=different;
  return fresh[Math.floor(random(seed)()*fresh.length)];
 }
-export function generateScenario(base,seed=0,layoutVersion=null){
+export function generateScenario(base,seed=0,layoutVersion=null,context={}){if(layoutVersion===RECOVERY_LAYOUT_VERSION)return addRecoveryAreas(generateCore(base,seed,'variety-v2'),seed,context);return generateCore(base,seed,layoutVersion);}
+function generateCore(base,seed=0,layoutVersion=null){
  if(base.challenge){const source=SCENARIOS.find(s=>s.id===base.source);return createChallenge(generateScenario(source,seed,layoutVersion),base,seed);}
  if(base.shoreline){
   const source=SCENARIOS.find(s=>s.id===base.source),s=generateScenario(source,seed,layoutVersion),side=random(seed^0x193a)()<.5?-1:1,near=45,far=(s.green.rotation||s.green.geometryType==='polygon'?greenBounds(s.green).maxY:s.green.y+s.green.ry)+15;
@@ -30,12 +32,12 @@ export function generateScenario(base,seed=0,layoutVersion=null){
  }
  const s=structuredClone(base);s.elevationM=base.type==='tee'?9:8;s.variantSeed=seed;
  if(!seed)return decorateScenario(s);
- const variety=['variety-v1',HOLE_VARIETY_VERSION].includes(layoutVersion),generated=base.type==='tee'?generateTeeScenario(base,seed,variety):generateApproachScenario(base,seed,variety);
- return layoutVersion===HOLE_VARIETY_VERSION?applyGreenShape(generated,seed):generated;
+ const variety=['variety-v1','variety-v2',HOLE_VARIETY_VERSION].includes(layoutVersion),generated=base.type==='tee'?generateTeeScenario(base,seed,variety):generateApproachScenario(base,seed,variety);
+ return ['variety-v2',HOLE_VARIETY_VERSION].includes(layoutVersion)?applyGreenShape(generated,seed):generated;
 }
 
 export function nextLandscape(current,seed,scenario=null){
  if(scenario?.shoreline&&shorelineWater(scenario)){const choices=['lake','ocean'].filter(s=>s!==current);return choices[Math.floor(random(seed^0x5a17c9)()*choices.length)];}
- const choices=Object.keys(LANDSCAPES).filter(style=>style!==current&&(!scenario||!['lake','ocean'].includes(style)||shorelineWater(scenario)));
+ const choices=Object.keys(LANDSCAPES).filter(style=>style!==current&&(!scenario||scenario.layoutVersion==='variety-v3'||style!=='links')&&(!scenario||!['lake','ocean'].includes(style)||shorelineWater(scenario)));
  return choices[Math.floor(random((seed^0x5a17c9)>>>0)()*choices.length)];
 }

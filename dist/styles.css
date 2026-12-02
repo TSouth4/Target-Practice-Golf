@@ -412,3 +412,6 @@ body:not(.immersive-mode) .course-with-depth .course-viewport{width:100%}.course
 #course .hazard-callout text,#course .mobile-hazard-marker text{fill:#fff;paint-order:stroke fill;stroke:#173f35b3;stroke-width:1.5;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #173f35)}
 #course .mobile-hazard-marker text{stroke-width:2.5}
 #course .mobile-hazard-marker:focus-visible .hazard-label-box{stroke:#fff;stroke-width:3;filter:drop-shadow(0 0 3px #173f35)}
+.review-session #homeLogo,.review-session #menuToggle{display:none!important}.review-case-note{padding:16px;margin:12px 0;background:#e8eddf;border:1px solid #ccd5c2;border-radius:10px;line-height:1.6;font-size:14px}.review-case-note h2{font-size:21px;margin:8px 0}.review-case-note small{display:block;color:var(--muted);margin-top:8px}.immersive-mode .review-case-note{display:none}
+
+.review-session #practiceTypeField,.review-session #tryAgain{display:none!important}.review-case-note button{margin-top:10px}

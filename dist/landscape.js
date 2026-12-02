@@ -1,6 +1,7 @@
 import {greenBounds} from './green-geometry.js';
 import {random,inPoly,lie} from './model.js';
 export const LANDSCAPES={
+ links:{name:'Scottish links',sky:['#b4c6cb','#ece9d6'],rough:['#b1a771','#918b55'],fairway:['#779c4f','#a9bf76'],ground:'#d1c99b',recovery:'#a79858',tree:['#78815b','#8c9762','#a3ad78'],shape:'grass',density:0,sand:['#d8c591','#fff0c8'],water:['#467d8c','#9fc6cd'],backdrop:'links'},
  woodland:{name:'East Coast woodland',sky:['#aebfd0','#e6e7d6'],rough:['#789357','#627d42'],fairway:['#639843','#87bd57'],ground:'#c7d7ad',recovery:'#386344',tree:['#274b38','#386344','#547b48'],shape:'broadleaf',density:1,sand:['#e5ca98','#fff0c6'],water:['#397f9b','#81c7d4']},
  coast:{name:'Pacific Coast',sky:['#9bbac9','#e1e5dc'],rough:['#9ca779','#899369'],fairway:['#699f54','#90bd66'],ground:'#d6dcc0',recovery:'#73866b',tree:['#294f49','#3c6757','#63816c'],shape:'cypress',density:.75,sand:['#e4cfaa','#fff3cf'],water:['#276f96','#80cbd7']},
  mountain:{name:'Mountain valley',sky:['#9fbacb','#e7ecdf'],rough:['#7a9567','#607e51'],fairway:['#669b4c','#8cbd65'],ground:'#c7d6b6',recovery:'#355e4c',tree:['#244c40','#376653','#557a61'],shape:'pine',density:.9,sand:['#decea9','#f5e9c9'],water:['#357b95','#91c9d3'],backdrop:'mountain'},
@@ -33,7 +34,7 @@ export function decorateScenario(s){
 }
 const vegetationCache=new WeakMap();
 export function vegetation(s,style='woodland'){
- let cache=vegetationCache.get(s);if(!cache){cache={};vegetationCache.set(s,cache);}if(cache[style])return cache[style];
+ let cache=vegetationCache.get(s);if(!cache){cache={};vegetationCache.set(s,cache);}if(cache[style])return cache[style];if(style==='links')return cache[style]=[];
  const theme=LANDSCAPES[style],rng=random((s.variantSeed||131)+Number(s.hole)*173),plants=[];
  function add(x,y){const woods=s.woods?.find(w=>w.side===(x<fairwaySection(s,y).reduce((a,b)=>a+b,0)/2?-1:1));const kind=lie({x,y},s);if(!['trees','ob'].includes(kind))return;if(rng()>theme.density*(woods?.density||1))return;const height=theme.shape==='cactus'?3.5+rng()*3:9+rng()*5,width=theme.shape==='cactus'?1.8:3.4+rng()*2.2;const mature=theme.shape!=='cactus'&&kind==='ob'&&rng()<.45;plants.push({x,y,kind,height:height*(mature?1.25:1)*(woods?woods.height/11:1),width:width*(mature?1.15:1),tone:Math.floor(rng()*3),shape:theme.shape});}
  for(const h of s.hazards.filter(h=>h.kind==='trees')){const xs=h.poly.map(p=>p[0]),ys=h.poly.map(p=>p[1]);for(let y=Math.min(...ys)+2;y<=Math.max(...ys);y+=7)for(let x=Math.min(...xs)+2;x<=Math.max(...xs);x+=5.5){const p={x:x+(rng()-.5)*3,y:y+(rng()-.5)*3};if(inPoly(p,h.poly))add(p.x,p.y);}}
@@ -60,7 +61,8 @@ export function shorelineWater(s){
 export function drawBackdrop(style,s){
  const kind=LANDSCAPES[style]?.backdrop;if(!kind)return '';
  let art='';
- if(kind==='mountain')art=`<path d="M-400 235L-220 130-80 176 70 54 218 162 370 86 525 178 662 44 805 157 970 80 1160 189 1360 120 1560 235Z" fill="#819aaa"/><path d="M-250 235L-90 177 50 207 190 119 346 221 502 151 680 220 864 132 1040 219 1210 163 1410 235Z" fill="#658578"/><path d="M70 54L24 107 66 92 91 116 112 105ZM662 44L616 101 658 84 684 109 703 96Z" fill="#eaf0ec"/><path d="M-200 235Q90 183 265 217T630 209T1000 222T1400 235V241H-200Z" fill="#55765e"/>`;
+ if(kind==='links')art='<path d="M-400 240Q-220 174 0 218T420 215T800 225T1200 201T1560 231V250H-400Z" fill="#a8ad76"/><path d="M-400 240Q-120 201 170 231T660 230T1150 222T1560 238V250H-400Z" fill="#929d61"/>';
+ else if(kind==='mountain')art=`<path d="M-400 235L-220 130-80 176 70 54 218 162 370 86 525 178 662 44 805 157 970 80 1160 189 1360 120 1560 235Z" fill="#819aaa"/><path d="M-250 235L-90 177 50 207 190 119 346 221 502 151 680 220 864 132 1040 219 1210 163 1410 235Z" fill="#658578"/><path d="M70 54L24 107 66 92 91 116 112 105ZM662 44L616 101 658 84 684 109 703 96Z" fill="#eaf0ec"/><path d="M-200 235Q90 183 265 217T630 209T1000 222T1400 235V241H-200Z" fill="#55765e"/>`;
  else if(kind==='lake')art=`<path d="M-400 234Q-120 111 115 183T505 170T920 177T1350 167L1560 240Z" fill="#819a7e"/><path d="M-300 235Q-55 170 182 207T575 193T980 213T1440 202V241H-300Z" fill="#6e8e70"/><path d="M-400 212Q-100 225 120 216T500 219T940 212T1500 220V239H-400Z" fill="#77b8c8"/><path d="M-200 230H140M250 227H460M590 232H850M970 225H1230" stroke="#d1e7df" stroke-width="2" opacity=".65"/>`;
  else art=`<rect x="-400" y="190" width="1960" height="49" fill="#5aa6bd"/><path d="M-400 207H1560M-180 222H140M230 214H445M590 226H930M1030 217H1350" stroke="#d8eeeb" stroke-width="2" opacity=".65"/><path d="M-400 237Q-170 201 20 225T330 231T640 225T990 233T1560 227V245H-400Z" fill="#b9c79a"/><path d="M745 199l12-7v7zM770 204l10-6v6z" fill="#f6f4df"/>`;
  return `<g id="scenicBackdrop" data-environment="${style}" aria-label="${LANDSCAPES[style].name} distant scenery">${art}</g>`;
