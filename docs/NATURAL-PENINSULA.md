@@ -1,0 +1,11 @@
+# Readable distances and natural peninsula shoreline — 17.18.33
+
+Hazard-distance numbers are larger on desktop and phones, with larger outline boxes and collision spacing. Names, leaders, aim-line carry measurements and controls retain their behavior. Labels retain transparent fill and white outlines with a dark text halo.
+
+Fresh layouts use `variety-v4`. Peninsula water is generated from the actual green outline, with sampled curved inner banks and rounded corners. The resulting polygon is canonical: lie classification, rollout, hazard measurement, optimization and overhead/ground artwork use that same boundary. No decorative shoreline is drawn over a different scored rectangle. The front bailout remains open, the green remains clear and the drop is legal. Water mesh subdivision is limited for these denser polygons; triangulation is checked against polygon area and containment.
+
+Null/v1/v2/v3 layouts keep their previous geometry. Saved rounds, retries and progress retain their version. Start a new hole/round to see new water; Menu → New content + review examples → Peninsula uses v4. The v3 recovery-area policy also applies to v4. Links remains available in supported v3/v4 layouts.
+
+Normal-course recovery patches must occupy existing rough, outside fairway, green, other hazards and OB. Materials remain environment-specific: woodland heavy rough, mountain grass/scrub, desert scrub/gravel and coastal native grass. Links intentionally replaces tree/recovery footprints with treeless native rough. Water and OB take precedence over heavy-rough metadata. Evaluations and recommendations use the same recovery costs as hole finishing. Those costs are authored teaching estimates; geometry checks do not establish empirical accuracy. No lost-ball probability, stone collision or airborne tree collision is modeled.
+
+Verification: 200 seeded peninsula geometries; independent recovery-patch sampling across scenario families and woodland/desert/mountain; water/OB priority; old v3 layout and full sampled-result comparisons; existing course/save tests. Headless Chromium checks larger labels in 24 scenario/viewport/fullscreen combinations, and actual peninsula shot/overhead review at phone/desktop widths in both screen modes. Physical-device testing and hosted deployment are separate.

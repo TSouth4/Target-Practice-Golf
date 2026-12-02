@@ -27,3 +27,5 @@ Menu → **New content + review examples** opens `review-examples.html`. Its sev
 ## Verification
 
 Seed sweeps cover valid pins/bounds/hazards and patch eligibility, treeless links, stronger recovery without penalty, stopped rollout, matching course-finish reference and round/save validity. Existing layout/model calculations are compared with the prior source. Browser review covers all seven fixed cases at desktop/phone widths and normal/fullscreen views, a real links shot/retry, and real-storage isolation. Hosted/private access and physical-device certification remain separate.
+
+Follow-up 17.18.33: v4 uses the same recovery policy after generating the natural peninsula shoreline. v3 saved geometry remains frozen. See [shoreline and placement checks](NATURAL-PENINSULA.md).

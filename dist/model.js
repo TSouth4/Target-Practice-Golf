@@ -64,7 +64,7 @@ export function segmentPolyEntry(a,b,poly){
 export function segmentHitsPoly(a,b,poly){return segmentPolyEntry(a,b,poly)!==null;}
 export function inGreen(p,s){if(s.green.geometryType!==undefined&&!['ellipse','polygon'].includes(s.green.geometryType))throw Error('Unsupported green boundary geometry');return s.green.geometryType==='polygon'?greenContains(p,s.green):s.green.rotation?greenLevel(p,s.green)<=1:((p.x-s.green.x)/s.green.rx)**2+((p.y-s.green.y)/s.green.ry)**2<=1;}
 export function lie(p,s){if(p.x<s.bounds[0]||p.x>s.bounds[1]||p.y<0||p.y>s.maxY+100)return 'ob';for(const h of s.hazards)if(inPoly(p,h.poly))return h.kind;if(inGreen(p,s))return 'green';return inPoly(p,s.fairway)?'fairway':'rough';}
-export function heavyRoughAt(p,s){return s.recoveryAreas?s.hazards.find(h=>h.heavyRough&&inPoly(p,h.poly)):null;}
+export function heavyRoughAt(p,s){if(!s.recoveryAreas||p.x<s.bounds[0]||p.x>s.bounds[1]||p.y<0||p.y>s.maxY+100)return null;for(const h of s.hazards)if(inPoly(p,h.poly))return h.heavyRough?h:null;return null;}
 export function remaining(p,s,c,kind=lie(p,s)){
  const d=Math.hypot(p.x-s.pin.x,p.y-s.pin.y);
  if(kind==='green')return Math.max(1,baselineStrokes('green',d)+c.puttBase);

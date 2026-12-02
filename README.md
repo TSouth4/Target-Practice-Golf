@@ -1,3 +1,7 @@
+# Readable distances and natural peninsula shoreline (17.18.33)
+
+Larger hazard-distance numbers improve phone and desktop readability. Fresh peninsula holes use a curved shoreline shared by artwork and scoring; older saved layouts stay unchanged. Recovery placement and scoring priority have been audited. See [scope and checks](docs/NATURAL-PENINSULA.md).
+
 # Recovery areas, Scottish links and fixed review examples (17.18.32)
 
 New v3 layouts support occasional heavy rough or environment-specific scrub, plus a treeless Scottish links environment. Menu → **New content + review examples** opens seven fixed disposable examples. Recovery costs are teaching estimates for review; normal saves and older layouts remain separate. See [recovery notes](docs/RECOVERY-AREAS.md).
