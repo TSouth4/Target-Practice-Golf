@@ -1,3 +1,7 @@
+# Natural water throughout play (17.18.34)
+
+Fresh Practice, Learning Round, Assessment and Par-3 holes now use softer pond, creek and coastal banks as well as peninsula water. Lessons and Introduction use the same matched artwork/scoring treatment. Saved older holes retain their original boundaries. See [scope and validation](docs/ALL-WATER-SHORELINES.md).
+
 # Readable distances and natural peninsula shoreline (17.18.33)
 
 Larger hazard-distance numbers improve phone and desktop readability. Fresh peninsula holes use a curved shoreline shared by artwork and scoring; older saved layouts stay unchanged. Recovery placement and scoring priority have been audited. See [scope and checks](docs/NATURAL-PENINSULA.md).

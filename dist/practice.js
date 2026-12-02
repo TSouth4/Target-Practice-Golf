@@ -1,4 +1,4 @@
-import {naturalPeninsula} from './natural-shoreline.js';
+import {naturalPeninsula,naturalWater} from './natural-shoreline.js';
 import {addRecoveryAreas} from './recovery-areas.js';
 import {createChallenge,challengeFamily} from './challenge-variety.js';
 import {applyGreenShape} from './green-shape-generation.js';
@@ -18,7 +18,7 @@ export function nextScenario(id,filter='mixed',seed=1,recent=[]){
  const recentFamilies=recent.slice(-2).map(challengeFamily),different=fresh.filter(key=>!recentFamilies.includes(challengeFamily(key)));if(different.length)fresh=different;
  return fresh[Math.floor(random(seed)()*fresh.length)];
 }
-export function generateScenario(base,seed=0,layoutVersion=null,context={}){if(['variety-v3','variety-v4'].includes(layoutVersion)){const s=generateCore(base,seed,'variety-v2');if(layoutVersion==='variety-v4')naturalPeninsula(s,seed);addRecoveryAreas(s,seed,context);s.layoutVersion=layoutVersion;return s;}return generateCore(base,seed,layoutVersion);}
+export function generateScenario(base,seed=0,layoutVersion=null,context={}){if(['variety-v3','variety-v4','variety-v5'].includes(layoutVersion)){const s=generateCore(base,seed,'variety-v2');if(layoutVersion==='variety-v4')naturalPeninsula(s,seed);if(layoutVersion==='variety-v5')naturalWater(s,seed);addRecoveryAreas(s,seed,context);s.layoutVersion=layoutVersion;return s;}return generateCore(base,seed,layoutVersion);}
 function generateCore(base,seed=0,layoutVersion=null){
  if(base.challenge){const source=SCENARIOS.find(s=>s.id===base.source);return createChallenge(generateScenario(source,seed,layoutVersion),base,seed);}
  if(base.shoreline){
@@ -39,6 +39,6 @@ function generateCore(base,seed=0,layoutVersion=null){
 
 export function nextLandscape(current,seed,scenario=null){
  if(scenario?.shoreline&&shorelineWater(scenario)){const choices=['lake','ocean'].filter(s=>s!==current);return choices[Math.floor(random(seed^0x5a17c9)()*choices.length)];}
- const choices=Object.keys(LANDSCAPES).filter(style=>style!==current&&(!scenario||['variety-v3','variety-v4'].includes(scenario.layoutVersion)||style!=='links')&&(!scenario||!['lake','ocean'].includes(style)||shorelineWater(scenario)));
+ const choices=Object.keys(LANDSCAPES).filter(style=>style!==current&&(!scenario||['variety-v3','variety-v4','variety-v5'].includes(scenario.layoutVersion)||style!=='links')&&(!scenario||!['lake','ocean'].includes(style)||shorelineWater(scenario)));
  return choices[Math.floor(random((seed^0x5a17c9)>>>0)()*choices.length)];
 }

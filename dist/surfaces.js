@@ -32,7 +32,7 @@ function triangulate(poly){
  if(points.length===3)triangles.push(points);return triangles;
 }
 function subdivide(t,depth){if(!depth)return[t];const[a,b,c]=t,ab=[(a[0]+b[0])/2,(a[1]+b[1])/2],bc=[(b[0]+c[0])/2,(b[1]+c[1])/2],ca=[(c[0]+a[0])/2,(c[1]+a[1])/2];return[[a,ab,ca],[ab,b,bc],[ca,bc,c],[ab,bc,ca]].flatMap(q=>subdivide(q,depth-1));}
-function hazardTriangles(h){return h.mesh??=triangulate(h.poly).flatMap(t=>subdivide(t,h.shorelineVersion==='natural-peninsula-v1'?1:3));}
+function hazardTriangles(h){return h.mesh??=triangulate(h.poly).flatMap(t=>subdivide(t,h.shorelineVersion?.startsWith('natural-')?1:3));}
 const greenCache=new WeakMap();
 function greenTriangles(s){if(!greenCache.has(s)){const g=s.green,rings=[1,.82,.56,.28,0],angles=greenAngles(g),n=angles.length,out=[],point=(r,i)=>{const p=greenPoint(g,angles[i%n],r);return[p.x,p.y];};for(let r=0;r<rings.length-1;r++)for(let i=0;i<n;i++){const a=point(rings[r],i),b=point(rings[r],i+1),c=point(rings[r+1],i+1),d=point(rings[r+1],i);out.push([a,b,c],[a,c,d]);}greenCache.set(s,out);}return greenCache.get(s);}
 function mix(a,b,t){const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),x=rgb(a),y=rgb(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*clamp(t,0,1)).toString(16).padStart(2,'0')).join('');}
