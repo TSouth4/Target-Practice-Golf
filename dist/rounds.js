@@ -14,7 +14,7 @@ export const ROUND_VERSION='rounds-v4-model-v6';
 const groups=[['drivable'],['cedar'],['narrow','squeeze-par4','creek-tee'],['bend','sharp-dogleg'],['creek-tee','drivable']];
 export function createRound(kind,seed,profile){
  profile={...snapshotProfile(profile),...(profile.difficulty&&profile.difficulty!=='easy'?{conditionsVersion:CONDITIONS_VERSION}:{})};
- const modern=profile.challengeVersion===CHALLENGE_VERSION,choices=modern?[['drivable','carry-choice'],['cedar','neck-choice'],['narrow','squeeze-par4','neck-choice'],['bend','sharp-dogleg'],['creek-tee','carry-choice']]:groups;
+ const diagonal=profile.challengeVersion===CHALLENGE_VERSION,modern=['challenge-v1',CHALLENGE_VERSION].includes(profile.challengeVersion),choices=modern?[['drivable','carry-choice',...(diagonal?['diagonal-creek']:[])],['cedar','neck-choice'],['narrow','squeeze-par4','neck-choice'],['bend','sharp-dogleg'],['creek-tee','carry-choice',...(diagonal?['diagonal-creek']:[])]]:groups;
  const rng=random(seed),count=kind==='assessment'?10:5,approaches=['water','tucked','bowl','split','creek-par3','par5-open','par5-carry',...(modern?['peninsula']:[])],schedule=[];
  for(let i=0;i<count;i++){
   const pool=i===1?(modern?['shore-green','peninsula']:['shore-green']):i%2?approaches:choices[Math.floor(i/2)%choices.length],id=pool[Math.floor(rng()*pool.length)];

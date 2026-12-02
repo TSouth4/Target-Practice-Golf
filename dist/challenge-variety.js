@@ -1,16 +1,18 @@
 import {greenBounds,greenPoint,greenBoundaryExtremes} from './green-geometry.js';
 import {decorateScenario,fairwaySection} from './landscape.js';
 import {validateTeeScenario} from './tee-generator.js';
-export const CHALLENGE_VERSION='challenge-v1';
-export function challengeFamily(id){return ['carry-choice','creek-tee','creek-par3','par5-carry'].includes(id)?'carry':['neck-choice','narrow','squeeze-par4'].includes(id)?'narrow':['bend','sharp-dogleg'].includes(id)?'turn':['peninsula','water','shore-green','shore-tee'].includes(id)?'water':['cedar','drivable','par5-open'].includes(id)?'distance':'green';}
+export const CHALLENGE_VERSION='challenge-v2';
+export function challengeFamily(id){return ['carry-choice','diagonal-creek','creek-tee','creek-par3','par5-carry'].includes(id)?'carry':['neck-choice','narrow','squeeze-par4'].includes(id)?'narrow':['bend','sharp-dogleg'].includes(id)?'turn':['peninsula','water','shore-green','shore-tee'].includes(id)?'water':['cedar','drivable','par5-open'].includes(id)?'distance':'green';}
 export function createChallenge(source,definition,seed){
- const s=structuredClone(source),g=s.green,b=greenBounds(g);s.id=definition.id;s.name=definition.name;s.challenge=definition.challenge;s.challengeVersion=CHALLENGE_VERSION;
+ const s=structuredClone(source),g=s.green,b=greenBounds(g);s.id=definition.id;s.name=definition.name;s.challenge=definition.challenge;s.challengeVersion=definition.id==='diagonal-creek'?CHALLENGE_VERSION:'challenge-v1';
  s.hazards=[];s.labels=[];delete s.backTrouble;const side=seed%2?1:-1;
  const water=(label,poly,drop)=>{s.hazards.push({kind:'water',label,poly,drop});const p=poly[1];s.labels.push({x:p[0],y:p[1],text:'WATER'});};
- if(s.challenge==='carry-choice'){
+ if(s.challenge==='carry-choice'||s.challenge==='diagonal-creek'){
   const far=165+seed%46,near=far-(18+seed%16),left=s.bounds[0]+1,right=s.bounds[1]-1,dropY=near-8,[l,r]=fairwaySection(s,dropY);
-  water('Crossing creek',[[left,near],[right,near],[right,far],[left,far]],{x:(l+r)/2,y:dropY});
-  s.aimRange=[80,Math.min(330,b.minY-10)];s.aimY=Math.max(190,far+25);s.tag='Tee shot · carry or lay up';s.brief='You can stay short of the creek or try to carry it. Compare the distance you gain with how often your shorter misses reach the water. Check whether your clubs can clear the far bank.';
+  const slope=s.challenge==='diagonal-creek'?[0,.25,-.25,.5,-.5][seed%5]:0;
+  water('Crossing creek',[[left,near+slope*left],[right,near+slope*right],[right,far+slope*right],[left,far+slope*left]],{x:(l+r)/2,y:dropY+slope*(l+r)/2});
+  if(s.challenge==='diagonal-creek'){s.hazards[0].carryReadout=true;s.creekSlope=slope;}
+  s.aimRange=[80,Math.min(330,b.minY-10)];s.aimY=Math.max(190,far+25);s.tag='Tee shot · carry or lay up';s.brief='You can stay short of the creek or try to carry it. Compare the distance you gain with how often your shorter misses reach the water. Check whether your clubs can clear the far bank.';if(s.challenge==='diagonal-creek'){s.tag='Tee shot · choose a creek crossing';s.brief='The creek crossing can be shorter on one side. Change your aim and check the distance to the far bank. Then weigh that crossing against a layup and the next shot it leaves. Wind and your misses still matter.';}
  }else if(s.challenge==='neck-choice'){
   const neck=200+seed%46,center=y=>g.x*y/g.y,width=y=>y<155?32:y<neck-20?32-(y-155)*.08:12+seed%9;
   const rows=[0,65,110,155,neck-21,neck,neck+35,Math.min(g.y-g.ry*.45,neck+90),g.y-g.ry*.45].filter((v,i,a)=>i===0||v>a[i-1]);

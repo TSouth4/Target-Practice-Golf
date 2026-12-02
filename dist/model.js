@@ -35,7 +35,7 @@ export const SCENARIOS = [
  ,...EXTRA_HOLES
 ];
 SCENARIOS.push(...[{id:'shore-tee',source:'cedar',name:'Along the shoreline'},{id:'shore-green',source:'tucked',name:'Shoreline green'}].map(def=>({...structuredClone(SCENARIOS.find(s=>s.id===def.source)),...def,shoreline:true})));
-SCENARIOS.push(...[{id:'carry-choice',source:'cedar',name:'Carry the creek or stay short?',type:'tee'},{id:'neck-choice',source:'cedar',name:'Room now or distance later?',type:'tee'},{id:'peninsula',source:'split',name:'The peninsula green',type:'approach'}].map(def=>({...structuredClone(SCENARIOS.find(s=>s.id===def.source)),...def,challenge:def.id})));
+SCENARIOS.push(...[{id:'carry-choice',source:'cedar',name:'Carry the creek or stay short?',type:'tee'},{id:'diagonal-creek',source:'cedar',name:'Choose your creek crossing',type:'tee'},{id:'neck-choice',source:'cedar',name:'Room now or distance later?',type:'tee'},{id:'peninsula',source:'split',name:'The peninsula green',type:'approach'}].map(def=>({...structuredClone(SCENARIOS.find(s=>s.id===def.source)),...def,challenge:def.id})));
 export const DEFAULT_COSTS = {baseline:BASELINE_ID,rough:0,bunker:0,trees:0,waterExtra:0,base150:2.945,longSlope:0,puttBase:0};
 // These are deliberately illustrative, not empirical handicap-conditioned data.
 const PRESETS = {

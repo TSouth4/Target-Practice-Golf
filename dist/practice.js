@@ -6,7 +6,7 @@ import {SCENARIOS,random,segmentHitsPoly,inPoly} from './model.js';
 import {decorateScenario,LANDSCAPES,shorelineWater,fairwaySection} from './landscape.js';
 import {generateTeeScenario,touchesGreen} from './tee-generator.js';
 import {generateApproachScenario} from './approach-generator.js';
-export const PRACTICE_SEQUENCE=['cedar','water','bend','tucked','drivable','bowl','narrow','split','par5-open','par5-carry','sharp-dogleg','creek-tee','squeeze-par4','creek-par3','shore-tee','shore-green','carry-choice','neck-choice','peninsula'];
+export const PRACTICE_SEQUENCE=['cedar','water','bend','tucked','drivable','bowl','narrow','split','par5-open','par5-carry','sharp-dogleg','creek-tee','squeeze-par4','creek-par3','shore-tee','shore-green','carry-choice','diagonal-creek','neck-choice','peninsula'];
 export function nextScenario(id,filter='mixed',seed=1,recent=[]){
  const typeOf=key=>SCENARIOS.find(s=>s.id===key)?.type;
  const allowed=PRACTICE_SEQUENCE.filter(key=>(filter==='mixed'||typeOf(key)===filter)&&key!==id);

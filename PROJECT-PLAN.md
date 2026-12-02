@@ -355,3 +355,8 @@ Preview front/back now use nearest/farthest boundary points from the ball; numbe
 - Opt new rounds into expanded pools; occasionally pair front/back flags in learning rounds while preserving old saved schedules.
 - Offer Random conditions per new scenario/hole, fixed for retry/re-tee/resume, with actual conditions saved for progress breakdowns.
 - Follow-up after testing: heavy rough/environment-specific recovery areas and additional paired wind/profile exercises. Keep new putting/dispersion assumptions subject to separate model review.
+
+### Ready for hosting: diagonal creek crossings (17.18.31)
+- Add straight/gentle/sharper crossings sloping in both directions via a new immutable seeded family.
+- Show near/far bank distances along the chosen aim line, clearly marked as terrain measurements; retain stable label placement.
+- New pool version v2 opts in; preserve earlier creek layouts, v1 pools and saved schedules. Scoring/optimization use the actual sloping water polygon.
