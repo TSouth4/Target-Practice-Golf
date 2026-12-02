@@ -407,3 +407,8 @@ body:not(.immersive-mode) .course-with-depth .course-viewport{width:100%}.course
 .club-trial .course-with-depth .course-viewport{width:100%}
 .immersive-mode #trialClubWrap{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);z-index:6;width:min(300px,calc(100% - 24px));padding:8px;background:#fffef9ed;border-radius:8px}
 @media(max-height:500px){.immersive-mode #trialClubWrap{bottom:84px;left:12px;transform:none;width:210px}}
+/* Match the terrain-only green map: white outlines, clear backgrounds, colored leaders. */
+#course .hazard-callout rect,#course .mobile-hazard-marker .hazard-label-box{fill:none;fill-opacity:1;stroke:#fff;stroke-width:1.2;vector-effect:non-scaling-stroke;filter:drop-shadow(0 1px 2px #173f35)}
+#course .hazard-callout text,#course .mobile-hazard-marker text{fill:#fff;paint-order:stroke fill;stroke:#173f35b3;stroke-width:1.5;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #173f35)}
+#course .mobile-hazard-marker text{stroke-width:2.5}
+#course .mobile-hazard-marker:focus-visible .hazard-label-box{stroke:#fff;stroke-width:3;filter:drop-shadow(0 0 3px #173f35)}

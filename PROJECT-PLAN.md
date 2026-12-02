@@ -345,3 +345,7 @@ Preview front/back now use nearest/farthest boundary points from the ball; numbe
 - Fixed Green shape preview examples support owner review; broader arbitrary polygons, multiple lobes and holes remain outside this geometry contract.
 
 - Next model review: examine opposite-lobe finishes on concave greens; the existing putting baseline uses distance, not an explicit route across a notch.
+
+### Ready for hosting: outline hazard labels (17.18.29)
+- Match bunker/water/OB labels to the transparent green-map style, retaining colored leaders and readable text halos.
+- Presentation only: retain distances, hit targets, keyboard behavior, scoring, green mix and saves.
