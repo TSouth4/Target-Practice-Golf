@@ -1,3 +1,4 @@
+import {CHALLENGE_VERSION} from './challenge-variety.js';
 import {validDiagnosis} from './decision-diagnosis.js';
 import {snapshotProfile,pinLegacyProfile} from './profile-snapshot.js';
 import {validAssessmentNote} from './assessment-review.js';
@@ -13,9 +14,10 @@ export const ROUND_VERSION='rounds-v4-model-v6';
 const groups=[['drivable'],['cedar'],['narrow','squeeze-par4','creek-tee'],['bend','sharp-dogleg'],['creek-tee','drivable']];
 export function createRound(kind,seed,profile){
  profile={...snapshotProfile(profile),...(profile.difficulty&&profile.difficulty!=='easy'?{conditionsVersion:CONDITIONS_VERSION}:{})};
- const rng=random(seed),count=kind==='assessment'?10:5,approaches=['water','tucked','bowl','split','creek-par3','par5-open','par5-carry'],schedule=[];
+ const modern=profile.challengeVersion===CHALLENGE_VERSION,choices=modern?[['drivable','carry-choice'],['cedar','neck-choice'],['narrow','squeeze-par4','neck-choice'],['bend','sharp-dogleg'],['creek-tee','carry-choice']]:groups;
+ const rng=random(seed),count=kind==='assessment'?10:5,approaches=['water','tucked','bowl','split','creek-par3','par5-open','par5-carry',...(modern?['peninsula']:[])],schedule=[];
  for(let i=0;i<count;i++){
-  const pool=i===1?['shore-green']:i%2?approaches:groups[Math.floor(i/2)%groups.length],id=pool[Math.floor(rng()*pool.length)];
+  const pool=i===1?(modern?['shore-green','peninsula']:['shore-green']):i%2?approaches:choices[Math.floor(i/2)%choices.length],id=pool[Math.floor(rng()*pool.length)];
   if(i%2&&approaches.includes(id))approaches.splice(approaches.indexOf(id),1);
   let holeSeed=Math.floor(rng()*2147483645)+1;
   // A wide tee slot complements the short and tight tee slots in each learning round.
@@ -26,7 +28,8 @@ export function createRound(kind,seed,profile){
   schedule.push({id,holeSeed,drawSeed:Math.floor(rng()*2147483645)+1});
  }
  for(let i=schedule.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[schedule[i],schedule[j]]=[schedule[j],schedule[i]];}
- if(profile.difficulty&&profile.difficulty!=='easy')for(const slot of schedule)slot.conditions=conditionsFor(profile.difficulty,kind==='assessment'?seed^0x6137:slot.drawSeed^0x6137);
+ if(modern&&kind==='practice'&&seed%4===0){const pair=schedule.filter(s=>SCENARIOS.find(b=>b.id===s.id).type==='approach'),rest=schedule.filter(s=>!pair.includes(s));schedule.splice(0,schedule.length,...rest,{...pair[0],pinVariant:'front'},{...pair[0],pinVariant:'back'});}
+ if(profile.difficulty&&profile.difficulty!=='easy')for(const slot of schedule)slot.conditions=conditionsFor(profile.difficulty,kind==='assessment'&&profile.difficulty!=='random'?seed^0x6137:slot.drawSeed^0x6137);
  return {id:`${kind}-${seed}`,version:ROUND_VERSION,decisionModel:MODEL_VERSION,kind,seed,profile,schedule,index:0,answers:[],status:'active'};
 }
 export function readRound(raw){
@@ -35,7 +38,7 @@ export function readRound(raw){
   const count=r.kind==='assessment'?10:5;
   if(!Array.isArray(r.schedule)||r.schedule.length!==count||!Number.isInteger(r.index)||r.index<0||r.index>=count||!Array.isArray(r.answers)||r.answers.length>count)return null;
   if(!validPlayerProfile(r.profile)||!validConditionSchedule(r.profile,r.schedule,r.kind==='assessment'))return null;
-  if(r.schedule.some(s=>!SCENARIOS.some(b=>b.id===s.id)||!Number.isInteger(s.holeSeed)||s.holeSeed<=0||!Number.isInteger(s.drawSeed)||s.drawSeed<=0))return null;
+  if(r.schedule.some(s=>s.pinVariant!==undefined&&!['front','back'].includes(s.pinVariant)||!SCENARIOS.some(b=>b.id===s.id)||!Number.isInteger(s.holeSeed)||s.holeSeed<=0||!Number.isInteger(s.drawSeed)||s.drawSeed<=0))return null;
   if(r.answers.some((a,i)=>!a||a.index!==i||!['balanced','aggressive','conservative','refine'].includes(a.kind)||!Number.isFinite(a.score)||a.score<0||a.score>100||!(a.regret===null||Number.isFinite(a.regret)&&a.regret>=0)||!Number.isFinite(a.dx)||!Number.isFinite(a.dy)||!validAssessmentNote(a.review)||!validDiagnosis(a.diagnosis)))return null;
   if(r.answers.length<r.index||r.answers.length>r.index+1||r.status==='complete'&&r.answers.length!==count)return null;
   r.profile=pinLegacyProfile(r.profile);

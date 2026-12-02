@@ -7,6 +7,7 @@ export const usesSurfaceRollout=p=>p.rolloutRules!==LEGACY_ROLLOUT||!!(p.conditi
 export const CALM={version:CONDITIONS_VERSION,difficulty:'easy',windX:0,windY:0,firmness:'normal'};
 export function validConditions(c,difficulty=c?.difficulty){return !!c&&c.version===CONDITIONS_VERSION&&['easy','medium','hard'].includes(c.difficulty)&&c.difficulty===difficulty&&Number.isFinite(c.windX)&&Number.isFinite(c.windY)&&Math.hypot(c.windX,c.windY)<=15.01&&['soft','normal','firm'].includes(c.firmness)&&(difficulty!=='easy'||c.windX===0&&c.windY===0&&c.firmness==='normal');}
 export function conditionsFor(difficulty='easy',seed=1){
+ if(difficulty==='random'){let t=(seed^0x46b39a)>>>0;t=Math.imul(t^(t>>>16),0x45d9f3b);t=Math.imul(t^(t>>>16),0x45d9f3b);difficulty=['easy','medium','hard'][((t^(t>>>16))>>>0)%3];}
  if(!['medium','hard'].includes(difficulty))return{...CALM};
  let a=seed>>>0;const rng=()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};
  const speed=difficulty==='medium'?3+Math.floor(rng()*4):8+Math.floor(rng()*8),angle=Math.floor(rng()*8)*Math.PI/4;
@@ -37,7 +38,8 @@ export function conditionsFeedback(aim,p){
  return`For the center flight, wind moved the landing ${parts.join(' and ')||'less than 1 yd'}. Your chosen target stayed fixed. ${c.firmness==='firm'?'Firm ground adds roll, so leave room beyond the landing area.':c.firmness==='soft'?'Soft ground reduces roll, so a safe landing may leave a longer next shot.':'Normal ground uses the stock rollout estimate, with less roll from rough and no roll from sand or trees.'} Your usual shot shape is still included; higher flights feel more wind. The comparison uses the same conditions.`;
 }
 export function validConditionSchedule(profile,schedule,assessment=false){
- const difficulty=profile?.difficulty||'easy';if(!['easy','medium','hard'].includes(difficulty))return false;
+ const difficulty=profile?.difficulty||'easy';if(!['easy','medium','hard','random'].includes(difficulty))return false;
+ if(difficulty==='random')return profile.conditionsVersion===CONDITIONS_VERSION&&schedule.every(s=>validConditions(s.conditions));
  if(difficulty==='easy')return schedule.every(s=>s.conditions===undefined||validConditions(s.conditions,'easy'));
  return profile.conditionsVersion===CONDITIONS_VERSION&&schedule.every(s=>validConditions(s.conditions,difficulty))&&(!assessment||schedule.every(s=>JSON.stringify(s.conditions)===JSON.stringify(schedule[0].conditions)));
 }

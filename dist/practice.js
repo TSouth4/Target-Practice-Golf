@@ -1,3 +1,4 @@
+import {createChallenge,challengeFamily} from './challenge-variety.js';
 import {applyGreenShape} from './green-shape-generation.js';
 import {greenBounds} from './green-geometry.js';
 import {HOLE_VARIETY_VERSION} from './hole-variety.js';
@@ -5,16 +6,18 @@ import {SCENARIOS,random,segmentHitsPoly,inPoly} from './model.js';
 import {decorateScenario,LANDSCAPES,shorelineWater,fairwaySection} from './landscape.js';
 import {generateTeeScenario,touchesGreen} from './tee-generator.js';
 import {generateApproachScenario} from './approach-generator.js';
-export const PRACTICE_SEQUENCE=['cedar','water','bend','tucked','drivable','bowl','narrow','split','par5-open','par5-carry','sharp-dogleg','creek-tee','squeeze-par4','creek-par3','shore-tee','shore-green'];
+export const PRACTICE_SEQUENCE=['cedar','water','bend','tucked','drivable','bowl','narrow','split','par5-open','par5-carry','sharp-dogleg','creek-tee','squeeze-par4','creek-par3','shore-tee','shore-green','carry-choice','neck-choice','peninsula'];
 export function nextScenario(id,filter='mixed',seed=1,recent=[]){
  const typeOf=key=>SCENARIOS.find(s=>s.id===key)?.type;
  const allowed=PRACTICE_SEQUENCE.filter(key=>(filter==='mixed'||typeOf(key)===filter)&&key!==id);
  // Avoid recent families. Mixed can repeat a shot type, but not four in a row.
  let fresh=allowed.filter(key=>!recent.includes(key));if(!fresh.length)fresh=allowed;
  if(filter==='mixed'&&recent.length>=3&&recent.slice(-3).every(key=>typeOf(key)===typeOf(id))){const opposite=fresh.filter(key=>typeOf(key)!==typeOf(id));if(opposite.length)fresh=opposite;}
+ const recentFamilies=recent.slice(-2).map(challengeFamily),different=fresh.filter(key=>!recentFamilies.includes(challengeFamily(key)));if(different.length)fresh=different;
  return fresh[Math.floor(random(seed)()*fresh.length)];
 }
 export function generateScenario(base,seed=0,layoutVersion=null){
+ if(base.challenge){const source=SCENARIOS.find(s=>s.id===base.source);return createChallenge(generateScenario(source,seed,layoutVersion),base,seed);}
  if(base.shoreline){
   const source=SCENARIOS.find(s=>s.id===base.source),s=generateScenario(source,seed,layoutVersion),side=random(seed^0x193a)()<.5?-1:1,near=45,far=(s.green.rotation||s.green.geometryType==='polygon'?greenBounds(s.green).maxY:s.green.y+s.green.ry)+15;
   const rows=[near,...Array.from({length:Math.ceil((far-near)/12)},(_,i)=>near+(i+1)*12).filter(y=>y<far),far],outer=s.bounds[side<0?0:1]+(side<0?1:-1);

@@ -1,4 +1,7 @@
-# Transparent outline hazard labels (17.18.29)
+# Varied decisions and Random conditions (17.18.30)
+
+New creek-carry, narrowing-fairway and peninsula challenges, decision-family rotation, occasional paired learning-round flags, and a Random conditions setting. Retries preserve weather; saved old rounds retain their schedules. See [challenge notes](docs/CHALLENGE-VARIETY.md).
+
 
 Bunker, water and OB labels now use white outlined borders and text with a dark readability halo, matching the green map. Colored leader lines, distances, placement and interaction stay the same.
 
@@ -52,7 +55,7 @@ Menu → Angled green preview opens three fixed, ungraded examples with eye-leve
 
 A persistent warning now explains when browser saving fails, offers retry and backup, and clears after all pending writes succeed. Play can continue without restarting or duplicating results. See [behavior and verification](docs/SAVE-FAILURE-RECOVERY.md).
 
-> **Current source:** this branch contains app **17.18.29**. See the [maintenance audit](docs/MAINTENANCE-AUDIT.md) for verified source, recovery findings and remaining checks. Older version sections below are historical. The latest hosted version has not been independently confirmed; merge into Work’s latest source while preserving hosted changes. Do not assume a default `main` download is current.
+> **Current source:** this branch contains app **17.18.30**. See the [maintenance audit](docs/MAINTENANCE-AUDIT.md) for verified source, recovery findings and remaining checks. Older version sections below are historical. The latest hosted version has not been independently confirmed; merge into Work’s latest source while preserving hosted changes. Do not assume a default `main` download is current.
 
 # More varied hole layouts (17.18.14)
 

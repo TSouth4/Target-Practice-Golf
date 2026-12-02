@@ -349,3 +349,9 @@ Preview front/back now use nearest/farthest boundary points from the ball; numbe
 ### Ready for hosting: outline hazard labels (17.18.29)
 - Match bunker/water/OB labels to the transparent green-map style, retaining colored leaders and readable text halos.
 - Presentation only: retain distances, hit targets, keyboard behavior, scoring, green mix and saves.
+
+### Ready for hosting: wider challenge mix and Random conditions (17.18.30)
+- Add creek carry/layup, wide-short/narrow-long fairways, and actual peninsula water geometry; rotate decision families in practice.
+- Opt new rounds into expanded pools; occasionally pair front/back flags in learning rounds while preserving old saved schedules.
+- Offer Random conditions per new scenario/hole, fixed for retry/re-tee/resume, with actual conditions saved for progress breakdowns.
+- Follow-up after testing: heavy rough/environment-specific recovery areas and additional paired wind/profile exercises. Keep new putting/dispersion assumptions subject to separate model review.

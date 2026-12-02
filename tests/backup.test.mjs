@@ -22,3 +22,8 @@ test('new Practice and paused-round slots round-trip while older backups remain 
 });
 
 test('layout version survives backup and restore without changing older unversioned settings',()=>{const b=makeBackup({state:{...state(),layoutVersion:'variety-v1'}}),copy=parseBackup(JSON.stringify(b)),storage=memory();restoreBackup(storage,copy);assert.equal(JSON.parse(storage.getItem(SETTINGS_KEY)).layoutVersion,'variety-v1');const invalid=structuredClone(b);invalid.data[SETTINGS_KEY].layoutVersion='unknown';assert.throws(()=>parseBackup(JSON.stringify(invalid)));});
+test('Random settings, paired schedules and concrete weather survive a complete backup round-trip',()=>{
+ const profile={handicap:'5',limit:265,difficulty:'random',layoutVersion:'variety-v2',challengeVersion:'challenge-v1'},round=createRound('practice',1236,profile),course=createCourse(1234,profile);
+ const backup=makeBackup({state:{...state(),difficulty:'random',layoutVersion:'variety-v2'},round,course});
+ const copy=parseBackup(JSON.stringify(backup));assert.equal(copy.data[SETTINGS_KEY].difficulty,'random');assert.deepEqual(copy.data[ROUND_KEY].schedule,round.schedule);assert.deepEqual(copy.data[COURSE_KEY].schedule,course.schedule);
+});
