@@ -1,3 +1,7 @@
+# Bird’s-eye terrain polish (17.18.35)
+
+Fresh holes now round bunker and recovery-area boundaries as well as water. Wooded recovery gains a clipped canopy texture in overhead review; sand fills its complete scored outline. Greens, deliberate fairway bends and OB/grid lines retain their existing geometry. See [audit and checks](docs/OVERHEAD-TERRAIN-AUDIT.md).
+
 # Natural water throughout play (17.18.34)
 
 Fresh Practice, Learning Round, Assessment and Par-3 holes now use softer pond, creek and coastal banks as well as peninsula water. Lessons and Introduction use the same matched artwork/scoring treatment. Saved older holes retain their original boundaries. See [scope and validation](docs/ALL-WATER-SHORELINES.md).

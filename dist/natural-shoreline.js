@@ -44,10 +44,25 @@ export function naturalWater(s,seed=0){
  }
  return s;
 }
+function polygonArea(poly){return Math.abs(poly.reduce((sum,a,i)=>{const b=poly[(i+1)%poly.length];return sum+a[0]*b[1]-b[0]*a[1];},0)/2);}
 function insideOrOn(p,poly){
  let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){
   const a=poly[j],b=poly[i],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1)));
   if(Math.hypot(p[0]-a[0]-dx*t,p[1]-a[1]-dy*t)<1e-7)return true;
   if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])inside=!inside;
  }return inside;
+}
+
+// The same constrained rounding applies to sand and recovery footprints. Keep
+// tree-density metadata and recovery costs; only the canonical boundary changes.
+export function naturalGroundHazards(s,seed=0){
+ for(const [index,h] of s.hazards.entries()){
+  if(!['bunker','trees'].includes(h.kind)&&!h.recoveryArea||h.edgeVersion)continue;
+  const original=h.poly,alreadyTouches=touchesGreen(original,s);
+  for(const scale of [1,.5,.2,.1]){const poly=softenBank(original,seed+index*71,scale);
+   if(polygonArea(poly)<polygonArea(original)*.92||!validPolygon(poly)||!alreadyTouches&&touchesGreen(poly,s))continue;
+   if(poly.some((a,i)=>{const b=poly[(i+1)%poly.length];return !insideOrOn(a,original)||!insideOrOn([(a[0]+b[0])/2,(a[1]+b[1])/2],original);}))continue;
+   h.poly=poly;h.edgeVersion='natural-ground-v1';delete h.mesh;break;
+  }
+ }return s;
 }

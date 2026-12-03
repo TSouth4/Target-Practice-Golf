@@ -1,4 +1,4 @@
-import {naturalWater} from './natural-shoreline.js';
+import {naturalWater,naturalGroundHazards} from './natural-shoreline.js';
 import {SCENARIOS,DEFAULT_COSTS,basicPattern,samples,evaluate,patternAtTarget,optimizeTargets} from './model.js';
 import {generateScenario} from './practice.js';
 export const INTRO_KEY='target-practice-introduction-v1';
@@ -16,7 +16,7 @@ export const INTRO_STEPS=[
  {title:'Build the habit',text:'Before each shot, ask: where is the trouble, where might my misses finish, and what shot will I have next? Try a five-shot learning round to practice those questions, or choose another lesson.'}
 ];
 export async function prepareIntroduction(yieldFn=async()=>{}){
- const scene=naturalWater(generateScenario(SCENARIOS.find(s=>s.id==='tucked'),17),17),pattern=basicPattern('5',scene,265),zs=samples(4000,7142026);
+ const scene=naturalGroundHazards(naturalWater(generateScenario(SCENARIOS.find(s=>s.id==='tucked'),17),17),17),pattern=basicPattern('5',scene,265),zs=samples(4000,7142026);
  const best=await optimizeTargets(scene.pin,pattern,scene,DEFAULT_COSTS,zs,yieldFn);
  const aims=[{...scene.pin},{x:scene.green.x-scene.green.rx*.8,y:scene.green.y},best.aim];
  return {scene,targets:aims.map(aim=>({aim,pattern:patternAtTarget(aim,pattern),result:evaluate(aim,patternAtTarget(aim,pattern),scene,DEFAULT_COSTS,zs,true)}))};

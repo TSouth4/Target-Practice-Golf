@@ -1,0 +1,20 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {SCENARIOS,inPoly,lie,remaining,DEFAULT_COSTS} from '../dist/model.js';import {generateScenario} from '../dist/practice.js';import {validateTeeScenario} from '../dist/tee-generator.js';import {drawRelief} from '../dist/surfaces.js';import {LANDSCAPES} from '../dist/landscape.js';import {drawOverheadTrees} from '../dist/overhead-trees.js';
+import {createCourse,readCourse} from '../dist/course.js';import {createRound,readRound} from '../dist/rounds.js';
+const area=ps=>Math.abs(ps.reduce((sum,a,i)=>{const b=ps[(i+1)%ps.length];return sum+a[0]*b[1]-b[0]*a[1];},0)/2);
+const onEdge=(p,poly,tolerance=1e-7)=>poly.some((a,i)=>{const b=poly[(i+1)%poly.length],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p.x-a[0])*dx+(p.y-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(p.x-a[0]-t*dx,p.y-a[1]-t*dy)<tolerance;});
+test('sand, woods and recovery boundaries are rounded without widening hazards or altering greens/fairways/water',()=>{
+ let count=0;for(const style of ['woodland','desert','links'])for(const base of SCENARIOS)for(let seed=1;seed<=30;seed++){
+ const context={landscape:style,difficulty:'hard'},old=generateScenario(base,seed,'variety-v5',context),s=generateScenario(base,seed,'variety-v6',context);assert.deepEqual(validateTeeScenario(s,{minimumReach:s.type==='tee'?180:160}),[]);assert.deepEqual(s.green,old.green);assert.deepEqual(s.pin,old.pin);assert.deepEqual(s.fairway,old.fairway);assert.deepEqual(s,generateScenario(base,seed,'variety-v6',context));
+ for(let i=0;i<s.hazards.length;i++){const h=s.hazards[i],before=old.hazards[i];if(h.kind==='water'){assert.deepEqual(h,before);continue;}if(!['bunker','trees'].includes(h.kind)&&!h.recoveryArea)continue;count++;assert.equal(h.edgeVersion,'natural-ground-v1');assert.ok(h.poly.length>before.poly.length);assert.ok(area(h.poly)>=area(before.poly)*.85);assert.ok(area(h.poly)<=area(before.poly)+1e-7);for(let j=0;j<h.poly.length;j++){const a=h.poly[j],b=h.poly[(j+1)%h.poly.length],p={x:(a[0]+b[0])/2,y:(a[1]+b[1])/2};assert.ok(inPoly(p,before.poly)||onEdge(p,before.poly));}assert.equal(h.recoveryMultiplier,before.recoveryMultiplier);assert.equal(h.forest,before.forest);}
+ }assert.ok(count>5000);
+});
+test('bunker sand meshes cover their scored outlines with no missing inner strip',()=>{
+ for(const base of SCENARIOS)for(const seed of [2,17]){const s=generateScenario(base,seed,'variety-v6'),sand=s.hazards.filter(h=>h.kind==='bunker'),svg=drawRelief(s,p=>p,LANDSCAPES.woodland,true,true),paths=[...svg.matchAll(/data-relief-mesh="bunker" d="([^"]+)"/g)];assert.equal(paths.length,sand.length);for(let k=0;k<sand.length;k++){const h=sand[k],triangles=paths[k][1].split('Z').filter(Boolean).map(t=>[...t.matchAll(/[ML](-?[\d.]+),(-?[\d.]+)/g)].map(m=>[+m[1],+m[2]]));assert.ok(Math.abs(triangles.reduce((n,t)=>n+area(t),0)-area(h.poly))<area(h.poly)*.005);for(const t of triangles){const p={x:t.reduce((n,v)=>n+v[0],0)/3,y:t.reduce((n,v)=>n+v[1],0)/3};assert.ok(inPoly(p,h.poly)||onEdge(p,h.poly,.02));if(inPoly(p,h.poly))assert.equal(lie(p,s),'bunker');assert.ok(remaining(p,s,DEFAULT_COSTS)>0);}}}
+});
+test('overhead canopy texture is clipped and absent on treeless links, without mutating geometry',()=>{
+ const base=SCENARIOS[0],s=generateScenario(base,2,'variety-v6'),before=structuredClone(s),svg=drawOverheadTrees(s,p=>p,'#31543a');assert.match(svg,/<clipPath/);assert.match(svg,/<circle/);assert.deepEqual(s,before);const links=generateScenario(base,17,'variety-v6',{landscape:'links',difficulty:'hard'});assert.doesNotMatch(drawOverheadTrees(links,p=>p,'#31543a'),/<circle/);
+});
+test('new terrain version survives learning/assessment/course saves including links',()=>{
+ const profile={handicap:'20',limit:225,layoutVersion:'variety-v6',challengeVersion:'challenge-v2'};for(const kind of ['practice','assessment']){const r=createRound(kind,27,profile);assert.deepEqual(readRound(JSON.stringify(r)),r);}const c=createCourse(27,profile,'links');assert.deepEqual(readCourse(JSON.stringify(c)),c);
+});

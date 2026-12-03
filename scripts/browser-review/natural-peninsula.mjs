@@ -34,7 +34,7 @@ let ws;try{
 
 
  for(const width of [1440,390]){
- await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<500});await send('Page.navigate',{url:`http://127.0.0.1:${port}/review-example.html?case=peninsula`});await waitFor('document.getElementById("reviewCaseTitle")?.textContent.length>0');assert.equal(await evaluate("JSON.parse(localStorage.getItem('golfaim101-v2')).layoutVersion"),'variety-v5');
+ await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<500});await send('Page.navigate',{url:`http://127.0.0.1:${port}/review-example.html?case=peninsula`});await waitFor('document.getElementById("reviewCaseTitle")?.textContent.length>0');assert.equal(await evaluate("JSON.parse(localStorage.getItem('golfaim101-v2')).layoutVersion"),'variety-v6');
  await evaluate("document.getElementById('aimX').value='0';document.getElementById('aimX').dispatchEvent(new Event('input'))");await click('simulate');await waitFor('document.getElementById("results")?.hidden===false');
  for(const full of [false,true]){if(full)await click('fullscreenToggle');await new Promise(r=>setTimeout(r,200));assert.equal(await visible('greenMapReadout'),true);assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth+1'),false);const shot=await send('Page.captureScreenshot',{format:'png'});const {writeFile}=await import('node:fs/promises');await writeFile(`/workspace/browser-review/natural-peninsula-${width}-${full}.png`,Buffer.from(shot.data,'base64'));}
  console.log('Natural water review and larger labels passed:',width);
