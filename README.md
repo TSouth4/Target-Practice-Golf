@@ -1,3 +1,7 @@
+# Cleaner mobile fullscreen (17.18.36)
+
+Portrait fullscreen now uses a compact heading, smaller green map, horizontal carry bar with optional details, lighter hazard labels and less foreground/sky framing. OB distances remain available on tap; desktop and normal layouts retain their current controls. See [layout and checks](docs/MOBILE-FULLSCREEN-CLEANUP.md).
+
 # Bird’s-eye terrain polish (17.18.35)
 
 Fresh holes now round bunker and recovery-area boundaries as well as water. Wooded recovery gains a clipped canopy texture in overhead review; sand fills its complete scored outline. Greens, deliberate fairway bends and OB/grid lines retain their existing geometry. See [audit and checks](docs/OVERHEAD-TERRAIN-AUDIT.md).

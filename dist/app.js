@@ -232,6 +232,7 @@ function updateLabels(){
  $('targetDistance').textContent=`${Math.round(p.carry)} yd intended carry`; $('targetClub').textContent=p.conditions?.difficulty&&p.conditions.difficulty!=='easy'?`${p.club} · ${Math.round(p.carry)} intended carry · ${p.conditions.firmness} ground`:`${p.club}${p.customBag?'':' estimate'} · ${Math.round(p.carry)} carry + ${Math.round(p.roll)} roll`;
  $('targetContext').textContent=`${Math.round(facts.toPin)} yd from carry target to pin${facts.crossings.length?' · Along this aim line: '+facts.crossings.join('; '):''}`;
  $('targetReadout').hidden=!!result;
+ $('carryDetailsText').textContent=[$('rollEstimate').textContent,$('modeledClub').textContent].filter(Boolean).join('. ');
  $('mobileActionTarget').textContent=hasAim?`${Math.round(p.carry)} yd carry · ${p.club}`:'Choose direction and carry';
  $('mobileActionTarget').hidden=!!result||working;
  $('mobileHazards').hidden=true;$('mobileCourseDistances').hidden=!!result||working||isCourse()&&!!round.review;
@@ -520,9 +521,11 @@ function updateCourseFrame(box){
  let {x,y,width,height}=box;
  if(immersive){const bounds=$('course').getBoundingClientRect(),aspect=bounds.width/Math.max(1,bounds.height);
   if(aspect>width/height){const expanded=height*aspect;x-=(expanded-width)/2;width=expanded;}else{const expanded=width/aspect;y-=(expanded-height)/2;height=expanded;}
+  if(bounds.width<=760&&aspect<1&&!aimZoom){const t=transition?1-transition.progress:state.view==='pov'?1:0,targetHeight=880/aspect;x=x*(1-t)+40*t;y=y*(1-t)+(EYE_CAMERA.horizon-targetHeight*.42)*t;width=width*(1-t)+880*t;height=height*(1-t)+targetHeight*t;}
  }
  $('course').setAttribute('viewBox',`${x} ${y} ${width} ${height}`);
 }
+
 function updateFullscreenControls(){
  $('appRoot').classList.toggle('immersive-mode',immersive);
  $('appRoot').classList.toggle('feedback-collapsed',immersive&&!feedbackExpanded);
@@ -629,7 +632,7 @@ function drawCourse(){
  const callouts=hazardCallouts(s,state.landscape,hasAim?state.aim:null);
  const mapBox=$('greenMap').getBoundingClientRect?.(),mapFloor=mapBox?.width?coursePoint({clientX:mapBox.left,clientY:mapBox.bottom+10}):null;
  const clearMapTop=(x,y,halfWidth,above)=>{if(!mapBox?.width||!Number.isFinite(mapFloor?.y))return y;const left=coursePoint({clientX:mapBox.left-8,clientY:mapBox.top}),right=coursePoint({clientX:mapBox.right+8,clientY:mapBox.top});return left&&right&&x+halfWidth>left.x&&x-halfWidth<right.x?Math.max(y,mapFloor.y+above):y;};
- if(!working||phase==='review'||phase==='course-review'||phase==='assessment-review'){const placedLabels=[];for(const l of callouts){const at=project(l),x=(l.labelSide?l.labelSide==='left':l.x<0)?140:immersive?660:820;let y=clamp(at.y-50,320,500);while(placedLabels.some(q=>Math.abs(q.x-x)<265&&Math.abs(q.y-y)<104))y-=104;y=clearMapTop(x,y,130,48);while(placedLabels.some(q=>Math.abs(q.x-x)<265&&Math.abs(q.y-y)<104))y+=104;placedLabels.push({x,y});const name=l.kind==='ob'?`OB · ${l.x<0?'left':'right'}`:l.kind==='water'?(l.aimBased?(l.aimChosen?'Water · aim line':'Water · ahead'):'Water'):l.kind==='rough'?l.name:'Sand',detail=`${l.label}: ${l.distance}. Distances describe terrain, not wind-adjusted clearance.`;
+ if(!working||phase==='review'||phase==='course-review'||phase==='assessment-review'){const placedLabels=[];for(const l of callouts){const at=project(l),compact=immersive&&$('course').getBoundingClientRect().width<=760&&$('course').getBoundingClientRect().height>$('course').getBoundingClientRect().width,frame=compact?$('course').getAttribute('viewBox').split(/\s+/).map(Number):[0,0,960,580],x=(l.labelSide?l.labelSide==='left':l.x<0)?(compact?frame[0]+140:140):(compact?frame[0]+frame[2]-140:immersive?660:820);let y=clamp(at.y-50,320,500);while(placedLabels.some(q=>Math.abs(q.x-x)<265&&Math.abs(q.y-y)<104))y-=104;y=clearMapTop(x,y,130,48);while(placedLabels.some(q=>Math.abs(q.x-x)<265&&Math.abs(q.y-y)<104))y+=104;placedLabels.push({x,y});const name=l.kind==='ob'?`OB · ${l.x<0?'left':'right'}`:l.kind==='water'?(l.aimBased?(l.aimChosen?'Water · aim line':'Water · ahead'):'Water'):l.kind==='rough'?l.name:'Sand',detail=`${l.label}: ${l.distance}. Distances describe terrain, not wind-adjusted clearance.`;
  html+=`<g class="mobile-hazard-marker" data-kind="${l.kind}" role="button" tabindex="0" aria-label="${escapeHTML(detail)}" data-hazard-detail="${escapeHTML(detail)}" transform="translate(${x},${y})"><path d="M${at.x-x} ${at.y-y}L${x<480?130:-130} 8" fill="none" stroke="${l.color}" stroke-width="2.5" pointer-events="none"/><circle cx="${at.x-x}" cy="${at.y-y}" r="4" fill="${l.color}" pointer-events="none"/><title>${escapeHTML(detail)}</title><rect x="-130" y="-48" width="260" height="108" fill="transparent"/><rect class="hazard-label-box" x="-130" y="-40" width="260" height="88" rx="8" fill="#203f32" fill-opacity=".85" stroke="${l.color}" stroke-width="2"/><text x="0" y="-6" font-family="Arial" font-size="24" font-weight="700" text-anchor="middle" fill="#fffef0">${name}</text><text x="0" y="27" font-family="Arial" font-size="34" text-anchor="middle" fill="#fffef0">${escapeHTML(l.offAim?'Off aim line':l.distance.split(' yd')[0]+' yd')}</text></g>`;}}
 
  const terrainHazards=s.hazards.filter(h=>['water','bunker'].includes(h.kind));

@@ -415,3 +415,38 @@ body:not(.immersive-mode) .course-with-depth .course-viewport{width:100%}.course
 .review-session #homeLogo,.review-session #menuToggle{display:none!important}.review-case-note{padding:16px;margin:12px 0;background:#e8eddf;border:1px solid #ccd5c2;border-radius:10px;line-height:1.6;font-size:14px}.review-case-note h2{font-size:21px;margin:8px 0}.review-case-note small{display:block;color:var(--muted);margin-top:8px}.immersive-mode .review-case-note{display:none}
 
 .review-session #practiceTypeField,.review-session #tryAgain{display:none!important}.review-case-note button{margin-top:10px}
+
+/* Compact portrait fullscreen: terrain first, details available on demand. */
+.carry-details{display:none}
+@media(max-width:760px) and (orientation:portrait){
+ .immersive-mode .course-heading{top:max(6px,env(safe-area-inset-top));left:8px;right:8px;gap:4px;align-items:center}
+ .immersive-mode .course-heading>div:first-child{padding:4px 6px;background:#fffef9df;border-radius:6px}
+ .immersive-mode #holeMeta{font-size:10px;line-height:1.2;white-space:normal}
+ .immersive-mode .play-profile-summary,.immersive-mode .shot-type-label{display:none}
+ .immersive-mode .course-view-controls{padding:2px;gap:2px;max-width:192px;background:#fffef9df}
+ .immersive-mode .course-view-controls button{min-height:44px;min-width:44px;width:44px;padding:2px}
+ .immersive-mode .course-heading #terrainToggle{width:44px}
+ .immersive-mode .course-view-controls button::after{font-size:9px}
+ .immersive-mode .green-map{top:74px;right:8px;width:108px;padding:2px;border-radius:7px}
+ .immersive-mode #aimDepthWrap{top:auto;bottom:76px;left:12px;right:12px;width:auto;height:78px;padding:5px 10px;display:grid;grid-template-columns:1fr auto;grid-template-rows:22px 40px;gap:0 8px;align-items:center;background:#fffef9e6}
+ .immersive-mode #aimDepthWrap label{grid-column:1;display:flex;justify-content:space-between;align-items:center;font-size:0;line-height:1;text-align:left}
+ .immersive-mode #aimDepthWrap label::before{content:'Carry';font-size:13px}
+ .immersive-mode #aimDepthWrap output{font-size:15px;display:inline;white-space:nowrap}
+ .immersive-mode #aimDepthWrap #aimY{grid-row:2;grid-column:1/-1;writing-mode:horizontal-tb;direction:ltr;width:100%;height:40px;min-height:40px;flex:none}
+ .immersive-mode #aimDepthWrap #rollEstimate,.immersive-mode #aimDepthWrap #modeledClub,.immersive-mode #aimDepthWrap #rolloutKey{display:none}
+ .immersive-mode .carry-details{display:block;grid-column:2;grid-row:1;font-size:11px}
+ .immersive-mode .carry-details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;padding:0 6px;text-decoration:underline}
+ .immersive-mode .carry-details p{position:absolute;bottom:calc(100% + 6px);right:0;width:210px;max-width:100%;padding:10px;background:#173f35f5;color:#fff;border-radius:6px;line-height:1.5;font-size:12px}
+ .immersive-mode .course-stage .simulate-row{bottom:max(8px,env(safe-area-inset-bottom));padding:4px;width:calc(100% - 24px);gap:4px;box-shadow:none}
+ .immersive-mode .course-stage .simulate-row button{min-height:44px;font-size:14px;padding:8px 10px}
+ .immersive-mode #mobileActionTarget{display:none}
+ .immersive-mode #course .mobile-hazard-marker .hazard-label-box{stroke:none;filter:none}
+ .immersive-mode #course .mobile-hazard-marker text{stroke-width:4;filter:drop-shadow(0 1px 1px #173f35)}
+ .immersive-mode #course .mobile-hazard-marker[data-kind=ob] text:last-child{display:none}
+ .immersive-mode #course .mobile-hazard-marker[data-kind=ob] path{opacity:.55}
+ .immersive-mode #roundStatus{top:74px;left:8px;right:128px;font-size:10px}
+ .immersive-mode #courseBar{top:74px;left:8px;right:auto;width:calc(100% - 136px);gap:3px;padding:4px}
+ .immersive-mode .course-round-actions .secondary{min-width:0;padding:4px;font-size:10px}
+ .immersive-mode .course-readouts:has(.dogleg-readout:not([hidden])){top:124px;width:calc(100% - 136px)}
+ .immersive-mode.course-mode .course-readouts:has(.dogleg-readout:not([hidden])){top:178px}
+}
