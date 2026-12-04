@@ -1,3 +1,7 @@
+# Mobile play polish (17.18.37)
+
+Fullscreen heading and controls now use transparent broadcast-style treatment. Both mobile views share a smaller map and aligned, softly backed distance rails. Crowded holes offer All distances. Eye-level framing is tighter, with existing aim/zoom and scoring geometry preserved. See [scope and checks](docs/MOBILE-PLAY-POLISH.md).
+
 # Cleaner mobile fullscreen (17.18.36)
 
 Portrait fullscreen now uses a compact heading, smaller green map, horizontal carry bar with optional details, lighter hazard labels and less foreground/sky framing. OB distances remain available on tap; desktop and normal layouts retain their current controls. See [layout and checks](docs/MOBILE-FULLSCREEN-CLEANUP.md).

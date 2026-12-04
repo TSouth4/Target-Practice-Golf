@@ -450,3 +450,37 @@ body:not(.immersive-mode) .course-with-depth .course-viewport{width:100%}.course
  .immersive-mode .course-readouts:has(.dogleg-readout:not([hidden])){top:124px;width:calc(100% - 136px)}
  .immersive-mode.course-mode .course-readouts:has(.dogleg-readout:not([hidden])){top:178px}
 }
+/* Mobile play: quiet overlays and consistent distance rails in both views. */
+@media(max-width:760px){
+ .green-map{width:108px;padding:2px;border-radius:7px}
+ #course .mobile-hazard-rail .hazard-label-box,.immersive-mode #course .mobile-hazard-rail .hazard-label-box{fill:#173f35;fill-opacity:.42;stroke:none;filter:none}
+ #course .mobile-hazard-rail text,.immersive-mode #course .mobile-hazard-rail text{stroke-width:1.5;filter:drop-shadow(0 1px 1px #173f35)}
+ #course .mobile-hazard-rail:focus-visible .hazard-label-box{stroke:#fff;stroke-width:2}
+ #course .mobile-hazard-rail[data-kind=ob] .hazard-label-box{fill-opacity:.24}
+ .immersive-mode #course .mobile-hazard-rail[data-kind=ob] text:last-child{display:block}
+}
+@media(max-width:760px) and (orientation:portrait){
+ .immersive-mode .course-heading>div:first-child,.immersive-mode .course-view-controls,.immersive-mode .view-toggle{background:transparent;box-shadow:none;border:0}
+ .immersive-mode .course-heading>div:first-child{padding:4px 0}
+ .immersive-mode #holeMeta{color:#fff;font-size:11px;font-weight:700;letter-spacing:.035em;text-shadow:0 1px 3px #173f35,0 0 8px #173f3580}
+ .immersive-mode .course-view-controls{padding:0;gap:3px}
+ .immersive-mode .course-view-controls button,.immersive-mode .view-toggle button{background:transparent;color:#fff;border:1px solid #ffffff65;border-radius:8px;text-shadow:0 1px 3px #173f35;box-shadow:none}
+ .immersive-mode .course-view-controls button::after{font-size:11px}
+ .immersive-mode .course-view-controls button:hover,.immersive-mode .course-view-controls button:focus-visible{background:#173f3555;border-color:#fff;outline-offset:2px}
+ .immersive-mode .course-view-controls button:active{background:#173f3580;transform:translateY(1px)}
+ .immersive-mode .green-map{top:66px}
+}
+@media(max-width:760px) and (orientation:portrait){
+ .immersive-mode .course-heading>.course-view-controls{background:transparent;padding:0;border:0;box-shadow:none}
+}
+.hazard-distance-details{display:none}
+@media(max-width:760px){
+ .hazard-distance-details{display:block;position:absolute;top:8px;left:8px;z-index:5;max-width:calc(100% - 132px);color:#fff;font-size:11px}
+ .hazard-distance-details summary{padding:6px 8px;min-height:44px;display:flex;align-items:center;background:#173f3575;border-radius:6px;cursor:pointer;text-shadow:0 1px 2px #173f35}
+ .hazard-distance-details ul{position:absolute;top:100%;left:0;width:min(270px,calc(100vw - 42px));max-height:190px;overflow:auto;background:#173f35f5;border:1px solid #ffffff70;padding:10px 12px;border-radius:6px;list-style:none;line-height:1.5;font-size:12px}
+ .hazard-distance-details li+li{margin-top:8px}
+ .hazard-distance-details strong{display:block}
+ .immersive-mode .hazard-distance-details{top:74px}
+ .immersive-mode.learning-round-mode .hazard-distance-details{top:112px}
+ .immersive-mode.course-mode .hazard-distance-details{top:162px}
+}
